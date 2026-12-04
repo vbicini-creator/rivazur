@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rivazur · tableau enseignant</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: la salle de contrôle de l'enseignant, lisible au vidéoprojecteur.
+   IDEA: le tableau de dépouillement d'un jury : une ligne par poste, une colonne par groupe.
+   PICTURE: la grille des verdicts elle-même, en grand, avec la synthèse à droite.
+   COLOUR and TYPE: nuit #1B1D49, orange #FF6136 pour l'action, teal pour le juste, Poppins.
+   LAYOUT: barre de pilotage en haut, grille au centre, conclusions dessous. */
+:root{--bg:#11132F;--panel:#1B1D49;--card:#25286A;--line:#33377A;--ink:#EEF0FF;--muted:#B8BBED;--or:#FF6136;--teal:#65D5C5;--bad:#FF8A66}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,Arial,sans-serif}
+h1,h2,h3{font-weight:500;margin:0;line-height:1.1}
+button,input{font:inherit;color:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:1500px;margin:0 auto;padding:0 max(3vw,16px)}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--or);color:#101828;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.login{max-width:460px;margin:12vh auto;background:var(--panel);border-radius:24px;padding:32px;display:grid;gap:14px}
+.login input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+.login p{margin:0;color:var(--muted);font-size:14px}
+.err{color:var(--bad)!important}
+</style>
+<form class="login" id="login" hidden>
+<p class="kick" style="color:var(--teal)">Séance 4 · Projet B · espace enseignant</p>
+<h1>Tableau de bord Rivazur</h1>
+<p>Connectez-vous avec le compte enseignant créé dans Firebase.</p>
+<label>Adresse <input id="em" type="email" autocomplete="username" required style="width:100%"></label>
+<label>Mot de passe <input id="pw" type="password" autocomplete="current-password" required style="width:100%"></label>
+<button class="btn" type="submit">Se connecter</button>
+<p id="lerr" class="err" aria-live="polite"></p>
+</form>
+
+<style>
+.bar{position:sticky;top:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding-block:14px}
+.now{flex:1 1 380px}
+.now .k{font-size:13px;color:var(--teal);margin:0}
+.now h1{font-size:clamp(24px,2.6vw,34px)}
+.steps{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.steps span{padding:4px 12px;border-radius:14px;background:var(--card);color:var(--muted);font-size:13px;white-space:nowrap}
+.steps span.on{background:#4D54D1;color:#fff}.steps span.cur{background:var(--or);color:#101828;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nextcode{font-size:13px;color:var(--muted);flex-basis:100%;text-align:right;margin:0}
+.grps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:16px}
+.gc{background:var(--panel);border-radius:16px;padding:12px 16px;border:1px solid var(--line)}
+.gc b{font-size:18px}.gc p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.gc .fresh{color:var(--teal)}
+@media(max-width:800px){.grps{grid-template-columns:repeat(2,minmax(0,1fr))}.nextcode{text-align:left}}
+</style>
+<div id="app" hidden>
+<header class="bar"><div class="wrap">
+<div class="now"><p class="k" id="mode">Séance 4 · Projet B · Rivazur</p><h1 id="cur">Étape 0 · La mission</h1><div class="steps" id="steps"></div></div>
+<div class="ctl">
+<button class="btn sec" type="button" id="prev">← Étape précédente</button>
+<button class="btn" type="button" id="next">Ouvrir l’étape 1</button>
+<p class="nextcode" id="nextcode"></p>
+</div>
+</div></header>
+<main class="wrap">
+<div class="grps" id="grps"></div>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:4px 0 12px}
+.tools label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--muted);min-height:44px;cursor:pointer}
+.tools input{width:20px;height:20px;accent-color:var(--or)}
+.scroll{overflow-x:auto}
+table.g{width:100%;border-collapse:separate;border-spacing:0 6px;min-width:1000px;table-layout:fixed}
+.g th{font-weight:500;font-size:14px;color:var(--muted);text-align:left;padding:4px 10px}
+.g td{background:var(--panel);padding:12px 10px;vertical-align:top}
+.g td:first-child{border-radius:14px 0 0 14px}
+.g td:last-child{border-radius:0 14px 14px 0}
+.g .lab{font-weight:600;font-size:17px}.g .sub{font-size:13px;color:var(--muted)}
+.g tr.wait td{opacity:.35}
+.vchip{display:inline-block;padding:4px 12px;border-radius:14px;font-weight:600;font-size:16px;background:var(--card);white-space:nowrap}
+.vchip.oui{background:#2F5BD3;color:#fff}.vchip.non{background:#E0E3FF;color:#1B1D49}.vchip.autre{background:#F5C451;color:#1B1D49}
+.vchip.none{background:transparent;color:var(--muted);font-weight:400}
+.mark{font-size:13px;margin-left:6px;white-space:nowrap}
+.mark.ok{color:var(--teal)}.mark.ko{color:var(--bad)}
+.det{font-size:13px;color:var(--muted);margin:6px 0 0}
+.det b{color:var(--ink);font-weight:500}
+.cor{font-size:14px}
+.syn{display:flex;flex-direction:column;gap:4px;min-width:170px}
+.syn .r{display:flex;align-items:center;gap:8px;font-size:13px}
+.syn .bar2{height:10px;border-radius:5px;background:var(--card);flex:1;overflow:hidden}
+.syn .bar2 i{display:block;height:100%}
+</style>
+<div class="tools">
+<label><input type="checkbox" id="showcor"> Montrer la correction des lignes encore ouvertes</label>
+<label><input type="checkbox" id="details"> Afficher « ce qui décide » et « à vérifier »</label>
+<label><input type="checkbox" id="hidenames"> Masquer les prénoms (projection)</label>
+</div>
+<div class="scroll"><table class="g"><colgroup><col style="width:17%"><col style="width:13%"><col><col><col><col><col style="width:16%"></colgroup><thead><tr><th>Poste</th><th>Correction</th><th>Groupe 1</th><th>Groupe 2</th><th>Groupe 3</th><th>Groupe 4</th><th>Synthèse</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<style>
+.concls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.cc{background:var(--panel);border-radius:18px;padding:18px 22px;border:1px solid var(--line)}
+.cc h3{font-size:18px;color:var(--teal);margin-bottom:6px}.cc p{margin:0;white-space:pre-wrap;font-size:18px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:24px 0 48px;padding-top:18px;border-top:1px solid var(--line)}
+.foot p{margin:0;color:var(--muted);font-size:14px;flex:1 1 300px}
+.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.copybox{width:100%;min-height:160px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:10px;font-size:14px}
+@media(max-width:800px){.concls{grid-template-columns:1fr}}
+</style>
+<h2 style="font-size:26px;margin-top:20px">Conclusions des groupes</h2>
+<div class="concls" id="concls"></div>
+<div class="foot">
+<p id="msg" aria-live="polite">Les réponses arrivent en direct.</p>
+<button class="btn sec" type="button" id="csv">Télécharger les grilles (CSV)</button>
+<button class="btn sec" type="button" id="copyall">Copier les quatre grilles</button>
+<button class="btn danger" type="button" id="reset">Réinitialiser la séance</button>
+<button class="btn sec" type="button" id="out">Se déconnecter</button>
+</div>
+<textarea class="copybox" id="copybox" hidden aria-label="Texte des grilles"></textarea>
+</main>
+</div>
+
+<script src="config.js"></script>
+<script src="demo-codes.js"></script>
+<script type="module">
+// ---- Stockage partagé : Firebase (en direct) ou démo (onglets d'un même navigateur) ----
+const CFG = window.RIVAZUR_CONFIG || {};
+const SID = String(CFG.session || 'seance4').replace(/[^a-zA-Z0-9_-]/g, '') || 'seance4';
+const LIVE = !!(CFG.firebase && CFG.firebase.apiKey && !/COLLER/i.test(CFG.firebase.apiKey));
+function setPath(obj, path, val) {
+  const ks = path.split('/'); let o = obj;
+  for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+  if (val === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = val;
+}
+async function makeStore() {
+  if (LIVE) {
+    const V = '10.12.2';
+    const [A, D, U] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+    const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    const base = 'sessions/' + SID; const r = p => D.ref(db, p);
+    return {
+      live: true, session: SID,
+      anon: () => auth.currentUser ? Promise.resolve(auth.currentUser) : U.signInAnonymously(auth),
+      login: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
+      logout: () => U.signOut(auth),
+      onAuth: cb => U.onAuthStateChanged(auth, cb),
+      onConn: cb => D.onValue(r('.info/connected'), s => cb(!!s.val())),
+      onState: (cb, err) => D.onValue(r(base + '/state'), s => cb(s.val() || { step: 0 }), err),
+      onGroup: (g, cb, err) => D.onValue(r(base + '/groups/' + g), s => cb(s.val() || {}), err),
+      onGroups: (cb, err) => D.onValue(r(base + '/groups'), s => cb(s.val() || {}), err),
+      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...obj, at: D.serverTimestamp() }),
+      setState: st => D.set(r(base + '/state'), { ...st, at: D.serverTimestamp() }),
+      reset: () => D.set(r(base), null),
+      codes: () => D.get(r('secret/codes')).then(s => s.val())
+    };
+  }
+  // Mode démo : tout reste dans ce navigateur ; les onglets ouverts se synchronisent.
+  const KEY = 'rivazur-demo-' + SID; const subs = new Set();
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
+  const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) {} subs.forEach(f => f(d)); };
+  window.addEventListener('storage', e => { if (e.key === KEY) { const d = load(); subs.forEach(f => f(d)); } });
+  const sub = (pick, cb) => { const f = d => cb(pick(d)); subs.add(f); setTimeout(() => f(load()), 0); return () => subs.delete(f); };
+  return {
+    live: false, session: SID,
+    anon: () => Promise.resolve({ uid: 'demo' }),
+    login: () => Promise.resolve({ uid: 'demo' }), logout: () => Promise.resolve(),
+    onAuth: cb => setTimeout(() => cb({ uid: 'demo', email: 'mode démo' }), 0),
+    onConn: cb => setTimeout(() => cb(true), 0),
+    onState: cb => sub(d => d.state || { step: 0 }, cb),
+    onGroup: (g, cb) => sub(d => (d.groups || {})[g] || {}, cb),
+    onGroups: cb => sub(d => d.groups || {}, cb),
+    patchGroup: (g, obj) => { const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
+    setState: st => { const d = load(); d.state = { ...st, at: Date.now() }; save(d); return Promise.resolve(); },
+    reset: () => { save({}); return Promise.resolve(); },
+    codes: () => Promise.resolve(window.RIVAZUR_DEMO_CODES || null)
+  };
+}
+
+{
+const LINES = [{"id":"A1","label":"A · Maison et mobilier","sub":"Mme Roussel","step":1},{"id":"A2","label":"A · Mur de clôture","sub":"Mme Roussel","step":1},{"id":"B1","label":"B · Machines et stock","sub":"Atelier Mistral","step":1},{"id":"B2","label":"B · Pertes d’exploitation","sub":"Atelier Mistral","step":1},{"id":"C","label":"C · Véhicule","sub":"M. Lenoir","step":2},{"id":"D","label":"D · Piscine et terrain","sub":"Mme Fabre","step":2},{"id":"E1","label":"E · Bâtiment et équipements","sub":"EARL des Ormes","step":3},{"id":"E2","label":"E · Cultures en plein champ","sub":"EARL des Ormes","step":3},{"id":"B3","label":"B · Pertes d’exploitation, avec l’avenant","sub":"Atelier Mistral","step":4}];
+const CORR = {"A1":{"v":"oui","k":"ok","t":"Oui, en principe. Le contrat multirisques habitation couvre le bâtiment et le mobilier, l’arrêté vise la commune, la période et le phénomène, et l’expert relie les dommages à l’inondation. Reste à vérifier : l’évaluation des dommages, la franchise (380 € pour un bien non professionnel), les conditions du contrat."},"A2":{"v":"non","k":"perimetre","t":"Non, sur ces données. Ce n’est pas qu’un mur de clôture serait toujours exclu en cas d’inondation : c’est que ce contrat-ci le laisse hors des biens garantis. La garantie Cat Nat prolonge une garantie existante ; elle ne fait pas entrer dans le contrat un bien qui n’y était pas."},"B1":{"v":"oui","k":"ok","t":"Oui, en principe. Les machines et le stock sont garantis contre les dommages par le contrat professionnel, et l’eau les a directement endommagés. Reste à vérifier : l’évaluation, la franchise des biens professionnels, les conditions du contrat."},"B2":{"v":"non","k":"contrat","t":"Non, sur les informations du dossier. L’article L.125-1 étend la garantie aux pertes d’exploitation seulement si l’assuré est couvert contre ces pertes. Ici, la garantie n’a pas été souscrite. Une même entreprise peut donc être indemnisée pour ses machines et pas pour son chiffre d’affaires perdu."},"C":{"v":"non","k":"contrat","t":"Non. Le véhicule n’est assuré qu’en responsabilité civile, « au tiers » : aucune garantie dommages au véhicule. L’arrêté Cat Nat ne crée pas de toutes pièces une garantie qui n’existait pas."},"D":{"v":"non","k":"perimetre","t":"Non, sur ces données. La piscine et les aménagements paysagers sont expressément exclus de la garantie dommages du contrat. Être dans une commune reconnue ne fait pas entrer toute la propriété dans la garantie. Inutile d’aller chercher les exclusions propres au retrait-gonflement des argiles (R.125-7) : le contrat suffit à répondre."},"E1":{"v":"oui","k":"ok","t":"Oui, en principe, sous réserve du lien causal, de l’évaluation et des conditions du contrat professionnel."},"E2":{"v":"autre","k":"regime","t":"Ne pas conclure « Cat Nat ». Le Code des assurances exclut du régime certains dommages dont l’indemnisation relève du régime agricole prévu par le Code rural et de la pêche maritime (art. L.125-5). La bonne réponse : identifier cet autre régime et demander les pièces, plutôt qu’inventer une indemnisation."},"B3":{"v":"non","k":"contrat","t":"Toujours non. Le contrat support s’apprécie au jour du sinistre : les 14 et 15 octobre 2025. L’avenant est signé le 20 octobre, après l’inondation. L’arrêté du 12 décembre n’y change rien : il reconnaît l’événement, il ne fait pas remonter une garantie dans le temps. Une assurance couvre un risque futur et incertain ; un dommage déjà survenu n’en est plus un. L’avenant jouera pour la prochaine crue. Première question de tout dossier : quel contrat aviez-vous au moment du sinistre ?"}};
+const TITLES = ['La mission','Dossiers A et B','Dossiers C et D','Dossier E','Une pièce arrive','Votre conclusion','La dernière pièce'];
+const TIMES = ['15 h 45','15 h 50','16 h 05','16 h 15','16 h 22','16 h 28','16 h 42'];
+const VS = {oui:'Oui',non:'Non',autre:'Autre régime'};
+const VERD = {oui:'Oui, en principe',non:'Non',autre:'Pas Cat Nat : autre régime'};
+const KEYS = {ok:'Tout est réuni, sous réserve',contrat:'Pas de garantie souscrite pour ce dommage',perimetre:'Bien exclu du contrat',arrete:'Hors de l’arrêté (phénomène, période)',cause:'Lien causal non établi',regime:'Relève d’un autre régime'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let ST=null, CODES=null, step=0, groups={}, unsub=[];
+
+function ago(t){if(!t)return 'aucune activité';const s=Math.round((Date.now()-t)/1000);if(s<60)return 'actif il y a '+Math.max(s,0)+' s';const m=Math.round(s/60);return 'actif il y a '+m+' min'}
+function draw(){
+  $('cur').textContent='Étape '+step+' · '+TITLES[step];
+  $('steps').innerHTML=TITLES.map((t,i)=>`<span class="${i===step?'cur':(i<step?'on':'')}">${i} · ${TIMES[i]}</span>`).join('');
+  $('prev').disabled=step===0;
+  $('next').disabled=step>=6;
+  $('next').textContent=step>=6?'Toutes les étapes sont ouvertes':`Ouvrir l’étape ${step+1} · ${TITLES[step+1]}`;
+  $('nextcode').textContent=step>=6?'':`Code de secours de l’étape ${step+1} : ${CODES&&CODES[step+1]||'?'}`;
+  const hide=$('hidenames').checked;
+  $('grps').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};const a=d.a||{};const n=LINES.filter(l=>a[l.id]&&a[l.id].v).length;const fresh=d.at&&Date.now()-d.at<120000;
+    return `<div class="gc"><b>Groupe ${g}</b><p>${hide?'':esc(d.mem||'pas encore de prénoms')}</p><p class="${fresh?'fresh':''}">${n} verdict${n>1?'s':''} · ${ago(d.at)}</p></div>`}).join('');
+  const showAll=$('showcor').checked, det=$('details').checked;
+  $('rows').innerHTML=LINES.map(l=>{
+    const openL=step>=l.step, released=step>l.step, c=CORR[l.id];
+    const showC=released||(showAll&&openL);
+    const cells=[1,2,3,4].map(g=>{const a=((groups[g]||{}).a||{})[l.id]||{};
+      if(!openL)return '<td></td>';
+      const chip=a.v?`<span class="vchip ${a.v}">${VS[a.v]}</span>`:'<span class="vchip none">—</span>';
+      const mk=a.v&&showC?(a.v===c.v?'<span class="mark ok">juste</span>':'<span class="mark ko">à revoir</span>'):'';
+      const dd=det?`<p class="det"><b>Décide :</b> ${esc(KEYS[a.k]||'—')}<br><b>À vérifier :</b> ${esc(a.t||'—')}</p>`:'';
+      return `<td>${chip}${mk}${dd}</td>`}).join('');
+    const cnt={oui:0,non:0,autre:0};for(const g of [1,2,3,4]){const v=(((groups[g]||{}).a||{})[l.id]||{}).v;if(v)cnt[v]++}
+    const tot=cnt.oui+cnt.non+cnt.autre;
+    const col={oui:'#2F5BD3',non:'#E0E3FF',autre:'#F5C451'};
+    const syn=openL?`<div class="syn">${Object.keys(cnt).map(k=>`<div class="r"><span style="width:92px">${VS[k]}</span><span class="bar2"><i style="width:${tot?cnt[k]/4*100:0}%;background:${col[k]}"></i></span><span>${cnt[k]}</span></div>`).join('')}</div>`:'';
+    const cor=openL?(showC?`<span class="vchip ${c.v}">${VS[c.v]}</span><p class="det cor">${esc(KEYS[c.k])}</p>`:'<span class="det">cachée</span>'):'';
+    return `<tr class="${openL?'':'wait'}"><td><div class="lab">${esc(l.label)}</div><div class="sub">${esc(l.sub)} · étape ${l.step}</div></td><td>${cor}</td>${cells}<td>${syn}</td></tr>`}).join('');
+  $('concls').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};return `<div class="cc"><h3>Groupe ${g}</h3><p>${esc(d.concl||(step>=5?'Pas encore de conclusion.':'La conclusion s’écrit à l’étape 5.'))}</p></div>`}).join('');
+}
+async function setStep(n){
+  if(!CODES){$('msg').textContent='Codes introuvables : importez import-codes.json dans Firebase (voir LISEZMOI).';return}
+  const codes={};for(let i=1;i<=n;i++)codes[i]=CODES[i];
+  try{await ST.setState({step:n,codes});$('msg').textContent=n?`Étape ${n} ouverte sur les appareils des groupes.`:'Retour à l’étape 0.'}
+  catch(e){$('msg').textContent='Écriture refusée : vérifiez que l’UID enseignant est bien dans les règles Firebase.'}
+}
+$('next').addEventListener('click',()=>{if(step<6)setStep(step+1)});
+$('prev').addEventListener('click',()=>{if(step>0)setStep(step-1)});
+['showcor','details','hidenames'].forEach(id=>$(id).addEventListener('change',draw));
+function rows(){const out=[['Groupe','Membres','Poste','Verdict','Ce qui décide','À vérifier','Correction','Juste']];
+  for(const g of [1,2,3,4]){const d=groups[g]||{};const a=d.a||{};
+    for(const l of LINES){const x=a[l.id]||{};out.push([g,d.mem||'',l.label,VERD[x.v]||'',KEYS[x.k]||'',x.t||'',VERD[CORR[l.id].v],x.v?(x.v===CORR[l.id].v?'oui':'non'):''])}
+    out.push([g,d.mem||'','Conclusion',d.concl||'','','','',''])}
+  return out}
+$('csv').addEventListener('click',()=>{const csv='﻿'+rows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Rivazur-grilles-seance4.csv';document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Fichier CSV téléchargé (s’ouvre dans Excel).'});
+$('copyall').addEventListener('click',()=>{const txt=rows().map(r=>r.join(' | ')).join('\n');const box=$('copybox');
+  try{navigator.clipboard.writeText(txt).then(()=>{$('msg').textContent='Les quatre grilles sont copiées.'},()=>{box.hidden=false;box.value=txt;box.select()})}catch(e){box.hidden=false;box.value=txt;box.select()}});
+$('reset').addEventListener('click',async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : effacer toutes les réponses et revenir à l’étape 0';return}
+  b.dataset.c='';b.textContent='Réinitialiser la séance';try{await ST.reset();$('msg').textContent='Séance réinitialisée : toutes les réponses sont effacées.'}catch(err){$('msg').textContent='Réinitialisation refusée.'}});
+$('out').addEventListener('click',()=>{ST.logout().then(()=>location.reload())});
+setInterval(()=>{if(!$('app').hidden)$('grps')&&draw()},30000);
+
+async function start(){
+  $('login').hidden=true;$('app').hidden=false;
+  $('mode').textContent=ST.live?`Séance 4 · Projet B · session « ${ST.session} » · en direct`:'Séance 4 · Projet B · MODE DÉMO : seuls les onglets de ce navigateur sont reliés';
+  try{CODES=await ST.codes()}catch(e){CODES=null}
+  if(!CODES)$('msg').textContent='Codes introuvables : importez import-codes.json dans Firebase (voir LISEZMOI).';
+  unsub.push(ST.onState(st=>{step=(st&&st.step)||0;draw()},()=>{$('msg').textContent='Lecture refusée : vérifiez les règles Firebase.'}));
+  unsub.push(ST.onGroups(g=>{groups=g||{};draw()}));
+  draw();
+}
+(async()=>{
+  try{ST=await makeStore()}catch(e){document.body.insertAdjacentHTML('afterbegin','<p class="wrap err" style="padding:24px">Impossible de charger Firebase : vérifiez la connexion et config.js.</p>');return}
+  if(!ST.live){start();return}
+  ST.onAuth(u=>{if(u&&!u.isAnonymous)start();else{$('app').hidden=true;$('login').hidden=false}});
+  $('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
+    try{await ST.login($('em').value.trim(),$('pw').value)}catch(err){$('lerr').textContent='Connexion refusée : adresse ou mot de passe incorrect.'}});
+})();
+}
+</script>
+</body>
+</html>

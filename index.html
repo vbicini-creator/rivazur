@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivazur : qui indemnise ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un dossier de sinistre, sobre et net, pour des étudiants en équipe.
+   IDEA: la chemise cartonnée d'un expert : des pièces numérotées, scellées jusqu'au code.
+   PICTURE: le plan de Rivazur, la rivière et les cinq victimes repérées A à E.
+   COLOUR and TYPE: nuit #1B1D49 et marine #2E3862, orange #FF6136 pour l'action, Poppins.
+   LAYOUT: une colonne de pièces, une barre de code en bas, la grille récapitulative à la fin. */
+:root{color-scheme:light dark;--bg:light-dark(#F2F5FE,#11132F);--paper:light-dark(#FFFFFF,#1B1D49);--ink:light-dark(#101828,#EEF0FF);--muted:light-dark(#4A5165,#B8BBED);--navy:light-dark(#2E3862,#C9CCF6);--line:light-dark(#D9DBF5,#33377A);--card:light-dark(#EDEEFB,#25286A);--or:#FF6136;--orInk:light-dark(#B43A15,#FFB199);--teal:light-dark(#0F7A6B,#65D5C5);--tealBg:light-dark(#E3F6F3,#173F47);--redBg:light-dark(#FFEEE8,#4A2320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,Arial,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(24px,4vw,48px) 0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#1B1D49;color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
+.kick{font-size:14px;color:#65D5C5;margin:0 0 10px}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.top .intro{color:#DADCF8;margin:14px 0 20px;max-width:34em;font-size:17px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp span{font-size:14px;color:#B8BBED;margin-right:4px}
+.grp button{min-width:56px;min-height:44px;border-radius:22px;border:2px solid #4D54D1;background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.grp button[aria-pressed=true]{background:#FF6136;border-color:#FF6136;color:#101828}
+.mem{margin-top:12px;width:100%;max-width:420px;min-height:44px;border-radius:12px;border:1px solid #4D54D1;background:#2B2F75;color:#fff;padding:8px 14px}
+.mem::placeholder{color:#B8BBED}
+.map{width:100%;height:auto;display:block;border-radius:20px}
+.fict{font-size:13px;color:#B8BBED;margin:8px 0 0}
+@media(max-width:760px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top band">
+<div class="wrap">
+<div>
+<p class="kick">Droit des risques naturels · M2 · Séance 4 · Projet B</p>
+<h1>Rivazur : qui indemnise&nbsp;?</h1>
+<p class="intro">Une crue, un arrêté de catastrophe naturelle, cinq victimes. Pour chaque dommage, dites si le régime Cat Nat peut jouer, ce qui décide et ce qu’il reste à vérifier.</p>
+<div class="grp" role="group" aria-label="Votre groupe"><span>Votre groupe</span>
+<button type="button" data-g="1" aria-pressed="false">1</button><button type="button" data-g="2" aria-pressed="false">2</button><button type="button" data-g="3" aria-pressed="false">3</button><button type="button" data-g="4" aria-pressed="false">4</button></div>
+<input class="mem" id="mem" placeholder="Prénoms des membres du groupe" aria-label="Prénoms des membres du groupe">
+</div>
+<div>
+<svg class="map" viewBox="0 0 640 420" role="img" aria-label="Plan schématique de Rivazur : le Solan traverse la commune du nord-ouest au sud-est ; la zone inondée le 14 octobre longe la rivière ; on y trouve la maison A, la zone d’activités B, la rue C et le quartier des Amandiers ; la maison D est un peu plus haut ; l’exploitation E est en périphérie sud-est.">
+<defs><pattern id="h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#2B2F75"/><line x1="0" y1="0" x2="0" y2="10" stroke="#4D54D1" stroke-width="4"/></pattern>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25286A"/><stop offset="1" stop-color="#2E3862"/></linearGradient></defs>
+<rect width="640" height="420" fill="url(#g)"/>
+<path d="M0 70 Q90 20 170 60 T330 40 L330 0 L0 0Z" fill="#1B1D49" opacity=".7"/>
+<text x="150" y="30" fill="#B8BBED" font-size="16" font-family="Poppins,Arial">reliefs du bassin</text>
+<path d="M60 60 C140 120 150 170 230 200 S380 230 430 290 S560 360 640 400" fill="none" stroke="#4D54D1" stroke-opacity=".55" stroke-width="96" stroke-linecap="round"/>
+<path d="M60 60 C140 120 150 170 230 200 S380 230 430 290 S560 360 640 400" fill="none" stroke="#65D5C5" stroke-width="10" stroke-linecap="round"/>
+<path d="M300 236 l70 -10 l24 46 l-64 22Z" fill="url(#h)" stroke="#B8BBED" stroke-width="1.5"/>
+<g fill="#3A3F8F" stroke="#5A60C8" stroke-width="1"><rect x="236" y="96" width="34" height="24" rx="3"/><rect x="278" y="96" width="34" height="24" rx="3"/><rect x="236" y="128" width="34" height="24" rx="3"/><rect x="278" y="128" width="34" height="24" rx="3"/><rect x="320" y="112" width="34" height="24" rx="3"/></g>
+<text x="236" y="84" fill="#DADCF8" font-size="17" font-family="Poppins,Arial">centre</text>
+<text x="150" y="280" fill="#65D5C5" font-size="18" font-weight="600" font-family="Poppins,Arial">le Solan</text>
+<text x="250" y="322" fill="#DADCF8" font-size="17" font-family="Poppins,Arial">quartier des Amandiers</text>
+<rect x="452" y="232" width="78" height="40" rx="4" fill="#3A3F8F" stroke="#5A60C8"/>
+<text x="440" y="222" fill="#DADCF8" font-size="17" font-family="Poppins,Arial">zone d’activités</text>
+<g fill="#1F5E4A" opacity=".9"><rect x="520" y="330" width="40" height="26"/><rect x="566" y="330" width="40" height="26"/><rect x="520" y="362" width="40" height="26"/><rect x="566" y="362" width="40" height="26"/></g>
+<text x="440" y="404" fill="#DADCF8" font-size="17" font-family="Poppins,Arial">cultures</text>
+<path d="M60 220 Q100 200 150 230" fill="none" stroke="#B8BBED" stroke-dasharray="4 4"/>
+<text x="20" y="210" fill="#B8BBED" font-size="16" font-family="Poppins,Arial">butte</text>
+<g font-family="Poppins,Arial" font-size="18" font-weight="600" text-anchor="middle">
+<g transform="translate(190 176)"><circle r="17" fill="#FF6136"/><text y="6" fill="#101828">A</text></g>
+<g transform="translate(491 252)"><circle r="17" fill="#FF6136"/><text y="6" fill="#101828">B</text></g>
+<g transform="translate(262 196)"><circle r="17" fill="#FF6136"/><text y="6" fill="#101828">C</text></g>
+<g transform="translate(96 244)"><circle r="17" fill="#FF6136"/><text y="6" fill="#101828">D</text></g>
+<g transform="translate(563 316)"><circle r="17" fill="#FF6136"/><text y="6" fill="#101828">E</text></g>
+</g>
+<rect x="370" y="16" width="256" height="66" rx="10" fill="#1B1D49" opacity=".85"/>
+<rect x="384" y="30" width="26" height="14" fill="#4D54D1" opacity=".8"/><text x="418" y="43" fill="#DADCF8" font-size="15" font-family="Poppins,Arial">inondé le 14 octobre 2025</text>
+<circle cx="397" cy="64" r="7" fill="#FF6136"/><text x="418" y="69" fill="#DADCF8" font-size="15" font-family="Poppins,Arial">les cinq dossiers</text>
+</svg>
+<p class="fict">Commune, rivière, victimes, contrats et arrêté : tout est fictif. Plan schématique, sans échelle.</p>
+</div>
+</div>
+</header>
+
+<style>
+.prog{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.prog ol{list-style:none;margin:0 auto;padding:10px max(4vw,16px);max-width:1040px;display:flex;gap:6px;overflow-x:auto}
+.prog li{flex:1 0 auto;padding:6px 12px;border-radius:16px;background:var(--card);color:var(--muted);font-size:13px;white-space:nowrap}
+.prog li.on{background:var(--navy);color:var(--paper)}
+.prog li.now{background:var(--or);color:#101828;font-weight:600}
+</style>
+<nav class="prog" aria-label="Étapes"><ol id="prog"></ol></nav>
+
+<style>
+.st{background:var(--paper);border-radius:24px;padding:clamp(20px,3vw,36px);margin:24px 0;border:1px solid var(--line)}
+.st>h2{font-size:clamp(24px,3vw,32px);color:var(--navy)}
+.sth{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;margin-bottom:18px}
+.until{font-weight:600;color:var(--orInk);white-space:nowrap}
+.piece{background:var(--card);border-radius:18px;padding:18px 22px;margin:14px 0}
+.piece h3{font-size:20px;color:var(--navy);margin-bottom:6px}
+.piece ul{margin:6px 0 0;padding-left:20px}.piece li{margin:4px 0}
+.pk{font-size:13px;font-weight:600;color:var(--orInk);margin:0 0 4px}
+.piece.mail{background:var(--paper);border:2px dashed var(--line)}
+.piece.good{background:var(--tealBg)}
+.mh{font-size:14px;color:var(--muted)}
+.hint{color:var(--muted);font-size:15px}
+.lead{font-size:clamp(18px,2.2vw,21px);font-weight:500;color:var(--navy)}
+.tab{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}
+.tab th{background:#2E3862;color:#fff;text-align:left;font-weight:500;padding:10px 12px}
+.tab td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.chain{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.chain li{background:var(--navy);color:var(--paper);border-radius:14px;padding:4px 12px;font-size:14px;font-weight:500}
+.chain li+li::before{content:"→ ";opacity:.7}
+@media(max-width:600px){.tab{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--muted)}}
+</style>
+<main class="wrap">
+<section class="st" id="s0">
+<div class="sth"><h2>Étape 0 · La mission</h2><span class="until">15 h 45 → 15 h 50</span></div>
+<p>Rivazur est une commune de 8 400 habitants, au débouché d’un petit bassin versant méditerranéen. Le 14 octobre 2025, après plusieurs heures de pluies intenses, le Solan déborde très vite. Des quartiers sont inondés, la zone d’activités est touchée, des véhicules sont noyés, des jardins, des murs et des équipements sont endommagés.</p>
+<p>Le 12 décembre 2025, un arrêté interministériel reconnaît l’état de catastrophe naturelle. Vous intervenez après sa publication. Cinq victimes vous transmettent leur dossier.</p>
+<div class="piece"><p class="pk">Pièce 1 · Arrêté de catastrophe naturelle</p>
+<table class="tab stack"><thead><tr><th>Commune</th><th>Phénomène</th><th>Période reconnue</th><th>Décision</th></tr></thead>
+<tbody><tr><td data-l="Commune">Rivazur</td><td data-l="Phénomène">Inondations et coulées de boue</td><td data-l="Période">14/10/2025 au 15/10/2025</td><td data-l="Décision">Reconnaissance de l’état de catastrophe naturelle</td></tr></tbody></table>
+<p class="hint">Motivation simplifiée : l’intensité anormale est caractérisée au regard des cumuls de pluie, de la réaction du bassin et des débits observés.</p></div>
+<div class="piece good"><p class="pk">Votre mission</p>
+<p>Pas de calcul d’indemnité. Pour chaque dommage, sur cette page : <b>le verdict</b> (le régime Cat Nat peut-il jouer, en principe&nbsp;?), <b>ce qui décide</b> (la condition qui emporte la réponse), et <b>ce qu’il faut encore vérifier</b> avant de conclure.</p>
+<p style="margin-bottom:0">La chaîne à dérouler à chaque fois :</p>
+<ul class="chain"><li>Contrat</li><li>Arrêté</li><li>Dommage</li><li>Causalité</li><li>Expertise</li><li>Indemnité</li></ul></div>
+<p class="hint">Les étapes suivantes sont scellées. Votre enseignant les ouvre depuis son tableau : elles apparaissent ici toutes seules. Quand une étape s’ouvre, la correction de la précédente apparaît : vos réponses y sont alors figées.</p>
+</section>
+<div id="steps"></div>
+</main>
+
+<style>
+.line{border-top:1px solid var(--line);padding:18px 0}
+.lh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}
+.lh b{font-size:18px;font-weight:600;color:var(--navy)}.lh span{color:var(--muted);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;border:0;padding:0}
+.seg button{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--line);background:var(--paper);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--paper);font-weight:600}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f select,.f textarea,.concl{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:8px 12px}
+.f textarea{resize:vertical}
+.concl{min-height:150px;margin-top:8px}
+.line.locked .seg button,.line.locked select,.line.locked textarea{opacity:.75;cursor:default}
+.corr{margin-top:14px;border-radius:14px;padding:14px 18px;background:var(--tealBg)}
+.corr.miss{background:var(--redBg)}
+.corr .ch{font-weight:600;margin:0 0 4px}
+.corr p{margin:0}
+@media(max-width:600px){.f{grid-template-columns:1fr}}
+</style>
+
+<style>
+.recap h2{font-size:clamp(24px,3vw,32px);color:var(--navy)}
+.score{font-size:clamp(28px,4vw,40px);font-weight:600;color:var(--orInk);margin:8px 0}
+.btn{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--or);color:#101828;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink)}
+.copybox{width:100%;min-height:160px;margin-top:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:10px;font-size:14px}
+.tab td.v{white-space:nowrap;font-weight:600}
+</style>
+<section class="wrap"><div class="st recap" id="recap">
+<div class="sth"><h2>La grille du groupe</h2><span class="until" id="rgroup"></span></div>
+<p class="hint">Elle se remplit toute seule avec vos réponses. Votre enseignant la voit en direct. Vous pouvez aussi la copier pour la garder.</p>
+<p class="score" id="score"></p>
+<table class="tab stack"><thead><tr><th>Dommage</th><th>Verdict</th><th>Ce qui décide</th><th>À vérifier</th></tr></thead><tbody id="rbody"></tbody></table>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="btn" type="button" id="copy">Copier la grille</button><button class="btn sec" type="button" id="reset">Effacer les réponses du groupe</button></div>
+<p class="hint" id="copymsg" aria-live="polite"></p>
+<textarea class="copybox" id="copybox" hidden aria-label="Texte de la grille, à copier"></textarea>
+</div></section>
+
+<style>
+.codebar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#1B1D49;color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.cb{max-width:1040px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.live{display:flex;align-items:center;gap:10px;font-size:15px;flex:1 1 260px}
+.dot{width:12px;height:12px;border-radius:6px;background:#B8BBED;flex:none}
+.dot.on{background:#65D5C5;box-shadow:0 0 0 4px rgba(101,213,197,.25)}
+.dot.off{background:#FF6136}
+.cb details{flex:0 1 auto}
+.cb summary{cursor:pointer;color:#B8BBED;font-size:14px;min-height:44px;display:flex;align-items:center}
+.cb form{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cb input{flex:1 1 160px;min-height:44px;border-radius:22px;border:2px solid #4D54D1;background:#2B2F75;color:#fff;padding:6px 16px;text-transform:uppercase}
+.cb .msg{flex-basis:100%;font-size:14px;color:#FFB199;margin:0}
+.cb .msg:empty{display:none}
+</style>
+<div class="codebar"><div class="cb">
+<div class="live" aria-live="polite"><span class="dot" id="dot"></span><span id="livetxt">Connexion…</span></div>
+<details id="fb"><summary>Pas de connexion ? Saisir un code</summary>
+<form id="cform" autocomplete="off"><input id="code" placeholder="Code donné par l’enseignant" aria-label="Code de l’étape suivante" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Ouvrir</button></form></details>
+<p class="msg" id="cmsg"></p>
+</div></div>
+
+<script src="config.js"></script>
+<script type="module">
+// ---- Stockage partagé : Firebase (en direct) ou démo (onglets d'un même navigateur) ----
+const CFG = window.RIVAZUR_CONFIG || {};
+const SID = String(CFG.session || 'seance4').replace(/[^a-zA-Z0-9_-]/g, '') || 'seance4';
+const LIVE = !!(CFG.firebase && CFG.firebase.apiKey && !/COLLER/i.test(CFG.firebase.apiKey));
+function setPath(obj, path, val) {
+  const ks = path.split('/'); let o = obj;
+  for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+  if (val === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = val;
+}
+async function makeStore() {
+  if (LIVE) {
+    const V = '10.12.2';
+    const [A, D, U] = await Promise.all([
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
+      import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
+    const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    const base = 'sessions/' + SID; const r = p => D.ref(db, p);
+    return {
+      live: true, session: SID,
+      anon: () => auth.currentUser ? Promise.resolve(auth.currentUser) : U.signInAnonymously(auth),
+      login: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
+      logout: () => U.signOut(auth),
+      onAuth: cb => U.onAuthStateChanged(auth, cb),
+      onConn: cb => D.onValue(r('.info/connected'), s => cb(!!s.val())),
+      onState: (cb, err) => D.onValue(r(base + '/state'), s => cb(s.val() || { step: 0 }), err),
+      onGroup: (g, cb, err) => D.onValue(r(base + '/groups/' + g), s => cb(s.val() || {}), err),
+      onGroups: (cb, err) => D.onValue(r(base + '/groups'), s => cb(s.val() || {}), err),
+      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...obj, at: D.serverTimestamp() }),
+      setState: st => D.set(r(base + '/state'), { ...st, at: D.serverTimestamp() }),
+      reset: () => D.set(r(base), null),
+      codes: () => D.get(r('secret/codes')).then(s => s.val())
+    };
+  }
+  // Mode démo : tout reste dans ce navigateur ; les onglets ouverts se synchronisent.
+  const KEY = 'rivazur-demo-' + SID; const subs = new Set();
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
+  const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) {} subs.forEach(f => f(d)); };
+  window.addEventListener('storage', e => { if (e.key === KEY) { const d = load(); subs.forEach(f => f(d)); } });
+  const sub = (pick, cb) => { const f = d => cb(pick(d)); subs.add(f); setTimeout(() => f(load()), 0); return () => subs.delete(f); };
+  return {
+    live: false, session: SID,
+    anon: () => Promise.resolve({ uid: 'demo' }),
+    login: () => Promise.resolve({ uid: 'demo' }), logout: () => Promise.resolve(),
+    onAuth: cb => setTimeout(() => cb({ uid: 'demo', email: 'mode démo' }), 0),
+    onConn: cb => setTimeout(() => cb(true), 0),
+    onState: cb => sub(d => d.state || { step: 0 }, cb),
+    onGroup: (g, cb) => sub(d => (d.groups || {})[g] || {}, cb),
+    onGroups: cb => sub(d => d.groups || {}, cb),
+    patchGroup: (g, obj) => { const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
+    setState: st => { const d = load(); d.state = { ...st, at: Date.now() }; save(d); return Promise.resolve(); },
+    reset: () => { save({}); return Promise.resolve(); },
+    codes: () => Promise.resolve(window.RIVAZUR_DEMO_CODES || null)
+  };
+}
+
+{
+const PAY = ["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"];
+const TIMES = ['15 h 45','15 h 50','16 h 05','16 h 15','16 h 22','16 h 28','16 h 42'];
+const NAMES = ['Mission','A et B','C et D','E','Pièce','Conclusion','Fin'];
+const VERD = {oui:'Oui, en principe',non:'Non',autre:'Pas Cat Nat : autre régime'};
+const KEYS = {ok:'Tout est réuni, sous réserve',contrat:'Pas de garantie souscrite pour ce dommage',perimetre:'Bien exclu du contrat',arrete:'Hors de l’arrêté (phénomène, période)',cause:'Lien causal non établi',regime:'Relève d’un autre régime'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+function stream(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return(t^(t>>>14))>>>0}}
+function dec(b64,code){try{const bin=atob(b64);const r=stream(fnv(norm(code)+'|rivazur'));const out=new Uint8Array(bin.length);let w=0;for(let i=0;i<bin.length;i++){if(i%4===0)w=r();out[i]=bin.charCodeAt(i)^((w>>>((i%4)*8))&255)}const o=JSON.parse(new TextDecoder().decode(out));return o&&o.ok===1?o:null}catch(e){return null}}
+const $ = id => document.getElementById(id);
+let G=null, S=null, ST=null, unsubG=null; const open=[];
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const blank=()=>({codes:[],a:{},concl:'',mem:''});
+function saveLocal(){if(G)local.set('rivazur-live-g'+G,S);recap()}
+function corrFor(id){for(const o of open){if(o.corr&&o.corr[id])return o.corr[id]}return null}
+const linesAll=()=>open.flatMap(o=>o.step.lines);
+function push(obj){if(ST&&G)ST.patchGroup(G,obj).catch(()=>setLive('off','Réponse gardée sur cet appareil : la connexion a échoué.'))}
+let tq={};function pushSoon(key,val){clearTimeout(tq[key]);tq[key]=setTimeout(()=>push({[key]:val}),500)}
+function setLive(c,t){$('dot').className='dot '+c;$('livetxt').textContent=t}
+
+function lineHTML(l){
+  const a=S.a[l.id]||{}; const c=corrFor(l.id); const dis=c?' disabled':'';
+  const seg=Object.entries(VERD).map(([k,v])=>`<button type="button" data-l="${l.id}" data-v="${k}" aria-pressed="${a.v===k}"${dis}>${v}</button>`).join('');
+  const opts=['<option value="">Choisir…</option>'].concat(Object.entries(KEYS).map(([k,v])=>`<option value="${k}"${a.k===k?' selected':''}>${v}</option>`)).join('');
+  let cor='';
+  if(c){const hit=a.v===c.v;cor=`<div class="corr${hit?'':' miss'}"><p class="ch">Correction : ${VERD[c.v]} · ${KEYS[c.k]}${a.v?(hit?' — même verdict que vous':' — votre verdict : '+esc(VERD[a.v])):' — vous n’aviez pas répondu'}</p><p>${c.t}</p></div>`}
+  return `<div class="line${c?' locked':''}" id="l-${l.id}"><div class="lh"><b>${esc(l.label)}</b><span>${esc(l.sub)}</span></div>
+<div class="seg" role="group" aria-label="Verdict">${seg}</div>
+<div class="f"><div><label for="k-${l.id}">Ce qui décide</label><select id="k-${l.id}" data-l="${l.id}"${dis}>${opts}</select></div>
+<div><label for="t-${l.id}">À vérifier avant de conclure</label><textarea id="t-${l.id}" data-l="${l.id}" rows="2"${dis}>${esc(a.t||'')}</textarea></div></div>${cor}</div>`;
+}
+function render(){
+  $('steps').innerHTML=open.map(o=>{const s=o.step;
+    const body=s.lines.map(lineHTML).join('')+(s.conclusion?`<label class="hint" for="concl">Votre conclusion</label><textarea class="concl" id="concl"${open.length>s.n?' disabled':''}>${esc(S.concl)}</textarea>`:'');
+    return `<section class="st" id="s${s.n}"><div class="sth"><h2>Étape ${s.n} · ${esc(s.title)}</h2><span class="until">Jusqu’à ${esc(s.until)}</span></div>${s.html}${body}</section>`}).join('');
+  const n=open.length;const pr=$('prog');
+  pr.innerHTML=TIMES.map((t,i)=>`<li class="${i===n?'now':(i<n?'on':'')}">${i} · ${NAMES[i]} · ${t}</li>`).join('');
+  const nw=pr.querySelector('.now');if(nw)pr.scrollLeft=Math.max(0,nw.offsetLeft-16);
+  recap();
+}
+// mise à jour douce depuis l'autre appareil du groupe : ne touche pas au champ en cours de saisie
+function applyAnswers(){
+  for(const l of linesAll()){const a=S.a[l.id]||{};const el=$('l-'+l.id);if(!el)continue;
+    el.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===a.v));
+    const k=$('k-'+l.id);if(k&&document.activeElement!==k)k.value=a.k||'';
+    const t=$('t-'+l.id);if(t&&document.activeElement!==t)t.value=a.t||'';}
+  const c=$('concl');if(c&&document.activeElement!==c)c.value=S.concl||'';
+  if(document.activeElement!==$('mem'))$('mem').value=S.mem||'';
+  recap();
+}
+function recap(){
+  if(!S)return;
+  $('rgroup').textContent=G?('Groupe '+G):'Choisissez votre groupe';
+  const ls=linesAll();
+  $('rbody').innerHTML=ls.length?ls.map(l=>{const a=S.a[l.id]||{};return `<tr><td data-l="Dommage">${esc(l.label)}</td><td class="v" data-l="Verdict">${esc(VERD[a.v]||'—')}</td><td data-l="Ce qui décide">${esc(KEYS[a.k]||'—')}</td><td data-l="À vérifier">${esc(a.t||'—')}</td></tr>`}).join(''):'<tr><td colspan="4">Les lignes apparaîtront à l’étape 1.</td></tr>';
+  let tot=0,ok=0;for(const l of ls){const c=corrFor(l.id);if(c){tot++;if((S.a[l.id]||{}).v===c.v)ok++}}
+  $('score').textContent=tot?`${ok} verdict${ok>1?'s':''} juste${ok>1?'s':''} sur ${tot}`:'';
+}
+function unlockTo(codes){ // codes : liste ordonnée des codes des étapes 1..n
+  const before=open.length; open.length=0;
+  for(const c of codes){const o=dec(PAY[open.length],c);if(!o)break;open.push(o)}
+  if(open.length!==before||before===0)render();
+  return open.length>before;
+}
+function pick(g){
+  G=g; S=local.get('rivazur-live-g'+g)||blank();
+  document.querySelectorAll('.grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+  $('mem').value=S.mem||'';
+  try{localStorage.setItem('rivazur-live-last',g)}catch(e){}
+  unlockTo(S.codes); render();
+  if(unsubG){try{unsubG()}catch(e){}unsubG=null}
+  if(ST){let first=true;unsubG=ST.onGroup(g,remote=>{
+      const hasLocal=Object.keys(S.a).length||S.concl;
+      if(first&&!Object.keys(remote).length&&hasLocal){first=false;push({a:S.a,concl:S.concl||'',mem:S.mem||''});return}
+      first=false;
+      S.a=remote.a||{};S.concl=remote.concl||'';S.mem=remote.mem||'';saveLocal();applyAnswers();
+    },()=>{});}
+}
+document.querySelector('.grp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.g)});
+$('mem').addEventListener('input',e=>{if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}S.mem=e.target.value;saveLocal();pushSoon('mem',S.mem)});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}const a=S.a[b.dataset.l]||(S.a[b.dataset.l]={});a.v=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));saveLocal();push({['a/'+b.dataset.l+'/v']:a.v})});
+$('steps').addEventListener('input',e=>{const t=e.target;if(!G)return;if(t.id==='concl'){S.concl=t.value;saveLocal();pushSoon('concl',S.concl);return}const id=t.dataset.l;if(!id)return;const a=S.a[id]||(S.a[id]={});if(t.tagName==='SELECT'){a.k=t.value;saveLocal();push({['a/'+id+'/k']:a.k})}else{a.t=t.value;saveLocal();pushSoon('a/'+id+'/t',a.t)}});
+$('cform').addEventListener('submit',e=>{e.preventDefault();const m=$('cmsg');const inp=$('code');
+  if(!G){m.textContent='Choisissez d’abord votre groupe, en haut de la page.';return}
+  if(open.length>=6){m.textContent='Toutes les étapes sont ouvertes.';return}
+  const codes=[...S.codes.slice(0,open.length),norm(inp.value)];
+  if(unlockTo(codes)){S.codes=codes;m.textContent='';inp.value='';saveLocal();const el=$('s'+open.length);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else m.textContent='Code inconnu pour l’étape '+(open.length+1)+'.'});
+function gridText(){const ls=linesAll();const out=['Projet B · Rivazur — Groupe '+(G||'?')+(S.mem?' ('+S.mem+')':''),''];
+  for(const l of ls){const a=S.a[l.id]||{};out.push(l.label+' : '+(VERD[a.v]||'—')+' | Ce qui décide : '+(KEYS[a.k]||'—')+' | À vérifier : '+(a.t||'—'))}
+  out.push('','Conclusion : '+(S.concl||'—'));const sc=$('score').textContent;if(sc)out.push('','Score : '+sc);return out.join('\n')}
+$('copy').addEventListener('click',()=>{const txt=gridText();const m=$('copymsg');const box=$('copybox');
+  const fallback=()=>{box.hidden=false;box.value=txt;box.focus();box.select();m.textContent='Copie automatique impossible ici : le texte est sélectionné ci-dessous.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Grille copiée.'},fallback)}catch(e){fallback()}});
+$('reset').addEventListener('click',e=>{const b=e.currentTarget;if(!G)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : tout effacer pour ce groupe';return}b.dataset.c='';b.textContent='Effacer les réponses du groupe';S.a={};S.concl='';saveLocal();render();push({a:null,concl:''})});
+
+let last=null;try{last=localStorage.getItem('rivazur-live-last')}catch(e){}
+S=blank();render();
+(async()=>{
+  try{ST=await makeStore()}catch(e){ST=null}
+  if(!ST){setLive('off','Pas de connexion au tableau de l’enseignant : saisissez les codes à la main.');$('fb').open=true}
+  else{
+    if(!ST.live)setLive('on','Mode démo : synchronisé avec les autres onglets de ce navigateur');
+    try{await ST.anon()}catch(e){setLive('off','Connexion refusée : saisissez les codes à la main.');$('fb').open=true}
+    if(ST.live)ST.onConn(c=>setLive(c?'on':'off',c?'En direct avec l’enseignant':'Connexion perdue : vos réponses restent sur cet appareil'));
+    ST.onState(st=>{
+      const n=st&&st.step||0; const codes=[];for(let i=1;i<=n;i++){if(st.codes&&st.codes[i])codes.push(st.codes[i]);else break}
+      if(n===0&&open.length&&st&&st.at){/* séance réinitialisée */}
+      const grew=unlockTo(codes);
+      if(S){S.codes=codes;saveLocal()}
+      if(grew){const el=$('s'+open.length);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+    },()=>{setLive('off','Lecture refusée : vérifiez les règles Firebase.')});
+  }
+  if(last&&/^[1-4]$/.test(last))pick(last);
+})();
+}
+</script>
+</body>
+</html>
