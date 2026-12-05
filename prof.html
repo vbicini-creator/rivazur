@@ -271,7 +271,7 @@ async function makeStore() {
     const base = 'sessions/' + SID; const r = p => D.ref(db, p);
     return {
       live: true, session: SID,
-      anon: () => auth.currentUser ? Promise.resolve(auth.currentUser) : U.signInAnonymously(auth),
+      anon: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser ? auth.currentUser : (await U.signInAnonymously(auth)).user; },
       login: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
       logout: () => U.signOut(auth),
       onAuth: cb => U.onAuthStateChanged(auth, cb),
