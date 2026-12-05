@@ -139,7 +139,7 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 </style>
 <main>
 <div class="groups" id="groups"></div>
-<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="rep">Réponses en direct</button><button role="tab" aria-selected="false" data-t="con">Conclusions</button><button role="tab" aria-selected="false" data-t="exp">Export et réglages</button></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="rep">Réponses en direct</button><button role="tab" aria-selected="false" data-t="ape">Aperçu étudiant</button><button role="tab" aria-selected="false" data-t="con">Conclusions</button><button role="tab" aria-selected="false" data-t="exp">Export et réglages</button></div>
 
 <style>
 .lcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:240px minmax(0,1fr) 220px;gap:16px;align-items:center;animation:in .4s ease both}
@@ -178,6 +178,27 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 <section id="tab-rep">
 <div class="opts"><label><input type="checkbox" id="det"> Afficher « ce qui décide » et « à vérifier »</label><label><input type="checkbox" id="early"> Montrer les corrections avant l’étape suivante (pour toi)</label><label><input type="checkbox" id="hide"> Masquer les prénoms</label></div>
 <div id="lines"></div>
+</section>
+<style>
+.pvbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-bottom:12px}
+.seg2{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:4px}
+.seg2 button{border:0;background:transparent;color:var(--muted);border-radius:18px;min-height:36px;min-width:40px;padding:4px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.seg2 button[aria-pressed=true]{background:var(--or);color:#101828}
+.seg2 button.live{box-shadow:inset 0 -3px 0 var(--teal)}
+.pvlab{font-size:13px;color:var(--muted)}
+.pvf{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#EEF1FB;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pvf iframe{position:absolute;left:0;top:0;width:1600px;height:1000px;border:0;transform-origin:0 0}
+.pvnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+</style>
+<section id="tab-ape" hidden>
+<div class="pvbar">
+<div><div class="pvlab">Étape affichée</div><div class="seg2" id="pvSteps"></div></div>
+<div><div class="pvlab">Écran de</div><div class="seg2" id="pvGroups"></div></div>
+<label class="pvlab" style="display:flex;gap:8px;align-items:center;cursor:pointer;min-height:40px;margin-top:14px"><input type="checkbox" id="pvFollow" style="width:18px;height:18px;accent-color:var(--or)"> Suivre la séance en direct</label>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="btn sec" type="button" id="pvReplay" style="min-height:40px">Rejouer l’ouverture</button><button class="btn sec" type="button" id="pvBig" style="min-height:40px">Ouvrir en grand</button></div>
+</div>
+<div class="pvf" id="pvf"></div>
+<p class="pvnote">C’est la vraie page des étudiants, en lecture seule : rien de ce que tu touches ici n’est enregistré ni envoyé aux groupes. Le trait vert sous un numéro marque l’étape ouverte en salle.</p>
 </section>
 <section id="tab-con" hidden><div class="concls" id="concls"></div><p style="margin-top:14px"><button class="btn sec" type="button" id="projConcl">Projeter les conclusions</button></p></section>
 <section id="tab-exp" hidden><div class="exp">
@@ -361,7 +382,27 @@ function drawLines(){
 <div class="dist">${openL?`<div class="bar" aria-label="Répartition des verdicts"><i style="width:${cnt.oui*25}%;background:var(--oui)"></i><i style="width:${cnt.non*25}%;background:var(--non)"></i><i style="width:${cnt.autre*25}%;background:var(--autre)"></i></div><div class="leg"><span>Oui <b>${cnt.oui}</b></span><span>Non <b>${cnt.non}</b></span><span>Autre <b>${cnt.autre}</b></span><span>${4-tot} sans réponse</span></div><button class="btn sec pj" type="button" data-pj="${l.id}">Projeter ce poste</button>`:''}</div></div>`}).join('');
   $('concls').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};return `<div class="cc"><h3>Groupe ${g}</h3><p>${esc(d.concl||(step>=5?'Pas encore de conclusion.':'La conclusion s’écrit à l’étape 5.'))}</p></div>`}).join('');
 }
-function drawAll(){if(!STEPS.length)return;drawPilot();renderGroups();drawLines();if(proj)drawProj()}
+function drawAll(){if(!STEPS.length)return;drawPilot();renderGroups();drawLines();if(proj)drawProj();pvSync()}
+// ---- aperçu étudiant ----
+const pv={step:0,group:0,follow:false,frame:null,win:null,lastKey:''};
+function pvPayload(n){const g=pv.group;const d=g?(groups[g]||{}):{};const codes=[];for(let i=1;i<=n;i++)codes.push(CODES[i]);
+  return {type:'rivazur-preview',codes,group:g||null,a:d.a||{},concl:d.concl||'',mem:$('hide').checked?'':(d.mem||'')}}
+function pvPost(msg){for(const w of [pv.frame&&pv.frame.contentWindow,pv.win&&!pv.win.closed?pv.win:null])if(w)try{w.postMessage(msg,location.origin)}catch(e){}}
+function pvSend(force){if(!CODES)return;const m=pvPayload(pv.step);const key=JSON.stringify(m);if(!force&&key===pv.lastKey)return;pv.lastKey=key;pvPost(m)}
+function pvDraw(){
+  $('pvSteps').innerHTML=STEPS.map((x,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===pv.step}" class="${i===step?'live':''}" title="${esc(x.title)}">${i}</button>`).join('');
+  $('pvGroups').innerHTML=[0,1,2,3,4].map(g=>`<button type="button" data-g="${g}" aria-pressed="${g===pv.group}">${g?'Groupe '+g:'Vierge'}</button>`).join('');
+  $('pvFollow').checked=pv.follow;
+}
+function pvSize(){const f=$('pvf');if(!pv.frame)return;const sc=f.clientWidth/1600;pv.frame.style.transform=`scale(${sc})`;f.style.height=Math.round(1000*sc)+'px'}
+function pvOpen(){if(!STEPS.length)return;if(!pv.frame){pv.step=step;pv.frame=document.createElement('iframe');pv.frame.title='Aperçu de la page des étudiants';pv.frame.src='index.html?apercu=1';$('pvf').appendChild(pv.frame);new ResizeObserver(pvSize).observe($('pvf'))}pvDraw();pvSize()}
+function pvSync(){if(!pv.frame&&!pv.win)return;if(pv.follow&&pv.step!==step)pv.step=step;pvDraw();pvSend()}
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if((e.data||{}).type==='rivazur-preview-ready'){pv.lastKey='';pvSend(true)}});
+$('pvSteps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;pv.step=+b.dataset.s;pv.follow=false;pvDraw();pvSend()});
+$('pvGroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;pv.group=+b.dataset.g;pvDraw();pvSend()});
+$('pvFollow').addEventListener('change',e=>{pv.follow=e.target.checked;if(pv.follow){pv.step=step}pvDraw();pvSend()});
+$('pvReplay').addEventListener('click',()=>{if(pv.step===0)return;const m=pvPayload(pv.step);pvPost({...m,codes:m.codes.slice(0,-1)});setTimeout(()=>{pv.lastKey='';pvSend(true)},250)});
+$('pvBig').addEventListener('click',()=>{pv.win=window.open('index.html?apercu=1','rivazur-apercu');if(!pv.win)$('msg').textContent='Le navigateur a bloqué la nouvelle fenêtre.'});
 
 // ---- projection ----
 function openProj(kind,id){proj={kind,id:id||null,rev:false,cor:false};if(kind==='line'&&!proj.id){const ls=LINES.filter(l=>l.step===step);proj.id=(PIEGE[step]||[])[0]||(ls[0]&&ls[0].id)||LINES[0].id}$('proj').hidden=false;drawProj();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
@@ -400,7 +441,7 @@ async function sendMsg(t){t=String(t||'').trim().slice(0,140);if(!t)return;const
 $('chips').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)sendMsg(b.textContent)});
 $('mform').addEventListener('submit',e=>{e.preventDefault();sendMsg($('mtext').value);$('mtext').value=''});
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['rep','con','exp'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.t)});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['rep','ape','con','exp'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='ape')pvOpen()});
 ['det','early','hide'].forEach(id=>$(id).addEventListener('change',drawAll));
 function rows(){const out=[['Groupe','Membres','Poste','Verdict','Ce qui décide','À vérifier','Correction','Juste']];
   for(const g of [1,2,3,4]){const d=groups[g]||{};const a=d.a||{};

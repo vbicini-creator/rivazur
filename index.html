@@ -360,10 +360,11 @@ const $ = id => document.getElementById(id);
 let G=null,S=null,ST=null,unsubG=null,ready=false,lastMsg=null;const open=[];
 const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const blank=()=>({codes:[],a:{},concl:'',mem:''});
-function saveLocal(){if(G)local.set('rivazur-live-g'+G,S);recap()}
+const PREVIEW=new URLSearchParams(location.search).has('apercu');
+function saveLocal(){if(G&&!PREVIEW)local.set('rivazur-live-g'+G,S);recap()}
 function corrFor(id){for(const o of open){if(o.corr&&o.corr[id])return o.corr[id]}return null}
 const linesAll=()=>open.flatMap(o=>o.step.lines);
-function push(obj){if(ST&&G)ST.patchGroup(G,obj).catch(()=>setLive('off','Réponse gardée sur cet appareil : la connexion a échoué.'))}
+function push(obj){if(ST&&G&&!PREVIEW)ST.patchGroup(G,obj).catch(()=>setLive('off','Réponse gardée sur cet appareil : la connexion a échoué.'))}
 let tq={};function pushSoon(key,val){clearTimeout(tq[key]);tq[key]=setTimeout(()=>push({[key]:val}),500)}
 function setLive(c,t){$('dot').className='dot '+c;$('livetxt').textContent=t}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toastbox').appendChild(d);setTimeout(()=>d.remove(),5200)}
@@ -441,7 +442,7 @@ function pick(g){
     if(first&&!Object.keys(remote).length&&hasLocal){first=false;push({a:S.a,concl:S.concl||'',mem:S.mem||''});return}
     first=false;S.a=remote.a||{};S.concl=remote.concl||'';S.mem=remote.mem||'';saveLocal();applyAnswers()},()=>{})}
 }
-document.querySelector('.grp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.g)});
+document.querySelector('.grp').addEventListener('click',e=>{if(PREVIEW)return;const b=e.target.closest('button');if(b)pick(b.dataset.g)});
 $('mem').addEventListener('input',e=>{if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}S.mem=e.target.value;saveLocal();pushSoon('mem',S.mem)});
 $('tg').addEventListener('click',e=>{const t=e.target.closest('.tile.open,.tile.done,.tile.ok,.tile.ko');if(!t)return;const el=$('l-'+t.dataset.go);if(el){const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}const a=S.a[b.dataset.l]||(S.a[b.dataset.l]={});a.v=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));saveLocal();push({['a/'+b.dataset.l+'/v']:a.v})});
@@ -461,7 +462,21 @@ $('reset').addEventListener('click',e=>{const b=e.currentTarget;if(!G)return;if(
 
 let last=null;try{last=localStorage.getItem('rivazur-live-last')}catch(e){}
 S=blank();render();ready=true;
-(async()=>{
+if(PREVIEW){
+  document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;background:#FF6136;color:#101828;font-weight:600;padding:8px 18px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px">Aperçu enseignant · rien n’est enregistré</div>');
+  setLive('on','Aperçu enseignant');
+  const host=window.parent!==window?window.parent:window.opener;
+  window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type!=='rivazur-preview')return;
+    G=d.group?String(d.group):null;S={codes:[],a:d.a||{},concl:d.concl||'',mem:d.mem||''};
+    document.querySelectorAll('.grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
+    $('mem').value=G?(S.mem||''):'';$('mem').placeholder=G?'Prénoms des membres':'Écran vierge';
+    const codes=(d.codes||[]).slice(0,6);const before=open.length;
+    ready=codes.length===before+1;unlockTo(codes);ready=true;if(open.length===before)render();
+    if(!codes.length)window.scrollTo({top:0});
+  });
+  if(host)try{host.postMessage({type:'rivazur-preview-ready'},location.origin)}catch(e){}
+}
+if(!PREVIEW)(async()=>{
   try{ST=await makeStore()}catch(e){ST=null}
   if(!ST){setLive('off','Hors connexion : saisissez les codes à la main.');$('fb').open=true}
   else{
