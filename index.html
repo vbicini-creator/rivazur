@@ -47,11 +47,53 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .prog li.now{background:var(--or);color:#101828;font-weight:600}
 .prog{margin-block:0;padding-inline-start:28px}
 </style>
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gateT">
+<div class="gbox">
+<p class="gk">Droit des risques naturels · M2 · Séance 4</p>
+<h1 id="gateT">Rivazur : qui indemnise&nbsp;?</h1>
+<form id="fLogin" class="gf">
+<h2>Se connecter</h2>
+<label>Adresse e-mail<input id="lEm" type="email" autocomplete="username" required></label>
+<label>Mot de passe<input id="lPw" type="password" autocomplete="current-password" required></label>
+<button class="btn" type="submit">Se connecter</button>
+<p class="gerr" id="lErr" aria-live="polite"></p>
+<p class="glinks"><button type="button" class="lk2" id="toForgot">Mot de passe oublié&nbsp;?</button><button type="button" class="lk2 strong" id="toSignup">Première fois&nbsp;? Créer mon compte</button></p>
+</form>
+<form id="fSignup" class="gf" hidden>
+<h2>Créer mon compte</h2>
+<p class="gi">Votre nom permet à l’enseignant de savoir qui a répondu. Le code de classe vous est donné en cours.</p>
+<div class="two"><label>Prénom<input id="sPre" autocomplete="given-name" maxlength="60" required></label><label>Nom<input id="sNom" autocomplete="family-name" maxlength="60" required></label></div>
+<label>Adresse e-mail<input id="sEm" type="email" autocomplete="email" required></label>
+<label>Mot de passe <small>(6 caractères au moins)</small><input id="sPw" type="password" autocomplete="new-password" minlength="6" required></label>
+<label>Code de classe<input id="sCode" autocapitalize="characters" spellcheck="false" autocomplete="off" required></label>
+<button class="btn" type="submit">Créer mon compte</button>
+<p class="gerr" id="sErr" aria-live="polite"></p>
+<p class="glinks"><button type="button" class="lk2" id="toLogin1">J’ai déjà un compte</button></p>
+</form>
+<form id="fFinish" class="gf" hidden>
+<h2>Terminer l’inscription</h2>
+<p class="gi">Votre compte existe, mais il n’est pas encore rattaché au cours. Saisissez vos nom et prénom et le code de classe donné par l’enseignant.</p>
+<div class="two"><label>Prénom<input id="fPre" autocomplete="given-name" maxlength="60" required></label><label>Nom<input id="fNom" autocomplete="family-name" maxlength="60" required></label></div>
+<label>Code de classe<input id="fCode" autocapitalize="characters" spellcheck="false" autocomplete="off" required></label>
+<button class="btn" type="submit">Valider</button>
+<p class="gerr" id="fErr" aria-live="polite"></p>
+<p class="glinks"><button type="button" class="lk2" id="fOut">Changer de compte</button></p>
+</form>
+<form id="fForgot" class="gf" hidden>
+<h2>Mot de passe oublié</h2>
+<p class="gi">Saisissez votre adresse : vous recevrez un lien pour choisir un nouveau mot de passe (pensez aux indésirables).</p>
+<label>Adresse e-mail<input id="pEm" type="email" autocomplete="email" required></label>
+<button class="btn" type="submit">Recevoir le lien</button>
+<p class="gerr" id="pErr" aria-live="polite"></p>
+<p class="glinks"><button type="button" class="lk2" id="toLogin2">Retour à la connexion</button></p>
+</form>
+<p class="goff"><button type="button" class="lk2" id="offline">Pas de connexion internet ? Continuer sans compte</button><br><small>Rien ne sera envoyé à l’enseignant ; les étapes s’ouvriront avec les codes qu’il donne à l’oral.</small></p>
+</div></div>
 <header class="top">
 <div class="in">
 <div class="brand"><p>Droit des risques naturels · M2 · Séance 4 · Projet B</p><h1>Rivazur : qui indemnise&nbsp;?</h1></div>
 <div class="grp" role="group" aria-label="Votre groupe"><span>Groupe</span><button type="button" data-g="1" aria-pressed="false">1</button><button type="button" data-g="2" aria-pressed="false">2</button><button type="button" data-g="3" aria-pressed="false">3</button><button type="button" data-g="4" aria-pressed="false">4</button></div>
-<input class="mem" id="mem" placeholder="Prénoms des membres" aria-label="Prénoms des membres du groupe">
+<input class="mem" id="mem" hidden aria-hidden="true" tabindex="-1"><div class="who" id="who" hidden><b id="whoName"></b><button type="button" id="logout">Se déconnecter</button></div>
 <button class="aidebtn" type="button" id="aideBtn">Aide-mémoire</button>
 <div class="live" aria-live="polite"><span class="dot" id="dot"></span><span id="livetxt">Connexion…</span></div>
 </div>
@@ -76,6 +118,22 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 @keyframes glow{from{fill:#2B2F75}to{fill:#FF6136}}
 .tiles{background:var(--paper);border-radius:20px;padding:16px 18px;border:1px solid var(--line)}
 .ml{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.ml li{background:#FFF1EB;border-radius:12px;padding:8px 12px;font-size:14px}.ml span{font-weight:600;color:var(--orInk);margin-right:6px}
+.gate{position:fixed;inset:0;z-index:60;background:radial-gradient(1200px 600px at 20% 0%,#2B2F75,#1B1D49);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.gbox{width:min(560px,100%);background:#fff;border-radius:28px;padding:34px 38px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:rise .5s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.gbox h1{margin:2px 0 18px;font-size:30px;color:var(--night)}.gk{margin:0;color:var(--teal);font-size:14px;font-weight:600}
+.gf{display:grid;gap:12px}.gf h2{margin:0;font-size:21px;color:var(--navy)}
+.gf label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--ink2)}.gf label small{font-weight:400}
+.gf input{min-height:48px;border-radius:14px;border:1px solid var(--line2);padding:8px 14px;font:inherit;font-size:16px;color:var(--ink)}
+.gf input:focus{outline:3px solid #C9CCF4;border-color:var(--water)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gi{margin:0;color:var(--ink2);font-size:14px;line-height:1.5}
+.gerr{margin:0;min-height:20px;color:var(--orInk);font-size:14px;font-weight:600}.gerr.ok{color:var(--teal)}
+.glinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}
+.lk2{background:none;border:0;padding:4px 0;color:var(--water);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}.lk2.strong{font-weight:600}
+.goff{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.who{display:flex;align-items:center;gap:10px;color:#fff;font-size:15px}.who button{background:none;border:1px solid #4D54D1;color:#B8BBED;border-radius:16px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+.gmem{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--tealBg);color:var(--teal);font-size:14px}
 .tiles h2{font-size:16px;color:var(--navy);margin-bottom:10px}
 .tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.3;background:#F0F1F7;color:#8A8FA8;border:2px solid transparent;transition:all .4s;cursor:default}
@@ -122,6 +180,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 <div class="cap"><span id="mapcap">La zone bleue a été inondée le 14 octobre 2025.</span><span>Tout est fictif · sans échelle</span></div>
 </div>
 <div class="tiles">
+<p class="gmem" id="gmem" hidden></p>
 <h2>Vos neuf postes de dommage</h2>
 <div class="tg" id="tg"></div>
 <p class="score" id="score"></p>
@@ -351,7 +410,18 @@ function setPath(obj, path, val) {
   for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
   if (val === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = val;
 }
-async function makeStore() {
+// Signe chaque réponse écrite avec l'identifiant de son auteur.
+function sign(obj, uid) {
+  if (!uid) return obj; const o = { ...obj };
+  for (const k of Object.keys(obj)) {
+    const m = /^a\/([^/]+)\//.exec(k); if (m) o['a/' + m[1] + '/u'] = uid;
+    if (k === 'concl') o.cu = uid;
+    if (k === 'a' && obj.a) { o.a = {}; for (const [id, v] of Object.entries(obj.a)) o.a[id] = { ...v, u: uid }; }
+  }
+  return o;
+}
+async function makeStore(opts) {
+  opts = opts || {};
   if (LIVE) {
     const V = '10.12.2';
     const [A, D, U] = await Promise.all([
@@ -359,18 +429,31 @@ async function makeStore() {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
     const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    if (opts.ephemeral) { try { await U.setPersistence(auth, U.browserSessionPersistence); } catch (e) {} }
     const base = 'sessions/' + SID; const r = p => D.ref(db, p);
     return {
       live: true, session: SID,
-      anon: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser ? auth.currentUser : (await U.signInAnonymously(auth)).user; },
+      anon: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser; },
+      ready: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser; },
+      uid: () => auth.currentUser ? auth.currentUser.uid : null,
       login: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
+      signup: (e, p) => U.createUserWithEmailAndPassword(auth, e, p),
+      resetPw: e => { auth.languageCode = 'fr'; return U.sendPasswordResetEmail(auth, e); },
+      register: prof => D.set(r('eleves/' + auth.currentUser.uid), { ...prof, email: auth.currentUser.email, at: D.serverTimestamp() }),
+      onMe: (cb, err) => D.onValue(r('eleves/' + auth.currentUser.uid), s => cb(s.val()), err),
+      join: (g, n) => D.set(r(base + '/membres/' + auth.currentUser.uid), { g: String(g), n, at: D.serverTimestamp() }),
+      onMine: (cb, err) => D.onValue(r(base + '/membres/' + auth.currentUser.uid), s => cb(s.val()), err),
+      onMembres: (cb, err) => D.onValue(r(base + '/membres'), s => cb(s.val() || {}), err),
+      onEleves: (cb, err) => D.onValue(r('eleves'), s => cb(s.val() || {}), err),
+      getClassCode: () => D.get(r('secret/classe')).then(s => s.val()),
+      setClassCode: c => D.set(r('secret/classe'), c),
       logout: () => U.signOut(auth),
       onAuth: cb => U.onAuthStateChanged(auth, cb),
       onConn: cb => D.onValue(r('.info/connected'), s => cb(!!s.val())),
       onState: (cb, err) => D.onValue(r(base + '/state'), s => cb(s.val() || { step: 0 }), err),
       onGroup: (g, cb, err) => D.onValue(r(base + '/groups/' + g), s => cb(s.val() || {}), err),
       onGroups: (cb, err) => D.onValue(r(base + '/groups'), s => cb(s.val() || {}), err),
-      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...obj, at: D.serverTimestamp() }),
+      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...sign(obj, auth.currentUser && auth.currentUser.uid), at: D.serverTimestamp() }),
       setState: st => D.set(r(base + '/state'), { ...st, at: D.serverTimestamp() }),
       reset: () => D.set(r(base), null),
       codes: () => D.get(r('secret/codes')).then(s => s.val())
@@ -378,20 +461,29 @@ async function makeStore() {
   }
   // Mode démo : tout reste dans ce navigateur ; les onglets ouverts se synchronisent.
   const KEY = 'rivazur-demo-' + SID; const subs = new Set();
+  let DUID = null; try { DUID = sessionStorage.getItem('rivazur-demo-uid'); if (!DUID) { DUID = 'demo' + Math.random().toString(36).slice(2, 7); sessionStorage.setItem('rivazur-demo-uid', DUID); } } catch (e) { DUID = 'demo'; }
+  const DME = { prenom: 'Élève ' + DUID.slice(-3).toUpperCase(), nom: 'Démo', email: 'demo' };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
   const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) {} subs.forEach(f => f(d)); };
   window.addEventListener('storage', e => { if (e.key === KEY) { const d = load(); subs.forEach(f => f(d)); } });
   const sub = (pick, cb) => { const f = d => cb(pick(d)); subs.add(f); setTimeout(() => f(load()), 0); return () => subs.delete(f); };
   return {
     live: false, session: SID,
-    anon: () => Promise.resolve({ uid: 'demo' }),
+    anon: () => Promise.resolve({ uid: DUID }), ready: () => Promise.resolve({ uid: DUID }), uid: () => DUID,
     login: () => Promise.resolve({ uid: 'demo' }), logout: () => Promise.resolve(),
-    onAuth: cb => setTimeout(() => cb({ uid: 'demo', email: 'mode démo' }), 0),
+    signup: () => Promise.resolve({ uid: DUID }), resetPw: () => Promise.resolve(),
+    register: () => Promise.resolve(), onMe: cb => setTimeout(() => cb(DME), 0),
+    join: (g, n) => { const d = load(); d.membres = d.membres || {}; d.membres[DUID] = { g: String(g), n, at: Date.now() }; save(d); return Promise.resolve(); },
+    onMine: cb => sub(d => (d.membres || {})[DUID] || null, cb),
+    onMembres: cb => sub(d => d.membres || {}, cb),
+    onEleves: cb => sub(d => { const e = {}; for (const [u, m] of Object.entries(d.membres || {})) e[u] = { prenom: m.n, nom: '', email: '' }; return e; }, cb),
+    getClassCode: () => Promise.resolve(localStorage.getItem(KEY + '-classe')), setClassCode: c => { localStorage.setItem(KEY + '-classe', c); return Promise.resolve(); },
+    onAuth: cb => setTimeout(() => cb({ uid: DUID, email: 'mode démo' }), 0),
     onConn: cb => setTimeout(() => cb(true), 0),
     onState: cb => sub(d => d.state || { step: 0 }, cb),
     onGroup: (g, cb) => sub(d => (d.groups || {})[g] || {}, cb),
     onGroups: cb => sub(d => d.groups || {}, cb),
-    patchGroup: (g, obj) => { const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
+    patchGroup: (g, obj) => { obj = sign(obj, DUID); const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
     setState: st => { const d = load(); d.state = { ...st, at: Date.now() }; save(d); return Promise.resolve(); },
     reset: () => { save({}); return Promise.resolve(); },
     codes: () => Promise.resolve(window.RIVAZUR_DEMO_CODES || null)
@@ -419,7 +511,7 @@ let G=null,S=null,ST=null,unsubG=null,ready=false,lastMsg=null;const open=[];
 const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const blank=()=>({codes:[],a:{},concl:'',mem:''});
 const PREVIEW=new URLSearchParams(location.search).has('apercu');
-function saveLocal(){if(G&&!PREVIEW)local.set('rivazur-live-g'+G,S);recap()}
+function saveLocal(){if(G&&!PREVIEW)local.set('rivazur-live-'+(UID||'x')+'-g'+G,S);recap()}
 function corrFor(id){for(const o of open){if(o.corr&&o.corr[id])return o.corr[id]}return null}
 const linesAll=()=>open.flatMap(o=>o.step.lines);
 function push(obj){if(ST&&G&&!PREVIEW)ST.patchGroup(G,obj).catch(()=>setLive('off','Réponse gardée sur cet appareil : la connexion a échoué.'))}
@@ -490,18 +582,26 @@ function unlockTo(codes){
     if(ready&&n>before){toast('Étape '+n+' ouverte · '+open[n-1].step.title);window.scrollTo({top:0,behavior:'smooth'})}}
   return n>before;
 }
+let ME=null,UID=null,MEMB={};
+function myName(){return ME?((ME.prenom||'')+' '+(ME.nom||'')).trim():''}
+async function choose(g){if(!ST||!ME){pick(g);return}
+  try{await ST.join(g,myName())}catch(e){$('cmsg').textContent='Impossible de rejoindre le groupe '+g+' : vérifiez la connexion.';return}
+  pick(g)}
 function pick(g){
-  G=g;S=local.get('rivazur-live-g'+g)||blank();
+  G=g;S=local.get('rivazur-live-'+(UID||'x')+'-g'+g)||blank();
   document.querySelectorAll('.grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
-  $('mem').value=S.mem||'';try{localStorage.setItem('rivazur-live-last',g)}catch(e){}
+  try{localStorage.setItem('rivazur-live-last',g)}catch(e){}drawMembers();
   ready=false;unlockTo(S.codes);ready=true;render();
   if(unsubG){try{unsubG()}catch(e){}unsubG=null}
   if(ST){let first=true;unsubG=ST.onGroup(g,remote=>{
     const hasLocal=Object.keys(S.a).length||S.concl;
-    if(first&&!Object.keys(remote).length&&hasLocal){first=false;push({a:S.a,concl:S.concl||'',mem:S.mem||''});return}
+    if(first&&!Object.keys(remote).length&&hasLocal&&!ST.live){first=false;push({a:S.a,concl:S.concl||'',mem:S.mem||''});return}
     first=false;S.a=remote.a||{};S.concl=remote.concl||'';S.mem=remote.mem||'';saveLocal();applyAnswers()},()=>{})}
 }
-document.querySelector('.grp').addEventListener('click',e=>{if(PREVIEW)return;const b=e.target.closest('button');if(b)pick(b.dataset.g)});
+document.querySelector('.grp').addEventListener('click',e=>{if(PREVIEW)return;const b=e.target.closest('button');if(b&&b.dataset.g!==G)choose(b.dataset.g)});
+function drawMembers(){const el=$('gmem');if(!G||!ME){el.hidden=true;return}
+  const ns=Object.entries(MEMB).filter(([u,m])=>m&&m.g===G).map(([u,m])=>u===UID?'vous':m.n);
+  el.hidden=false;el.textContent='Groupe '+G+' · '+(ns.length?ns.join(', '):'vous');}
 $('mem').addEventListener('input',e=>{if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}S.mem=e.target.value;saveLocal();pushSoon('mem',S.mem)});
 $('tg').addEventListener('click',e=>{const t=e.target.closest('.tile.open,.tile.done,.tile.ok,.tile.ko');if(!t)return;const el=$('l-'+t.dataset.go);if(el){const d=el.closest('details');if(d)d.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b||b.disabled)return;if(!G){$('cmsg').textContent='Choisissez d’abord votre groupe, en haut.';return}const a=S.a[b.dataset.l]||(S.a[b.dataset.l]={});a.v=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));saveLocal();push({['a/'+b.dataset.l+'/v']:a.v})});
@@ -539,18 +639,56 @@ if(PREVIEW){
   });
   if(host)try{host.postMessage({type:'rivazur-preview-ready'},location.origin)}catch(e){}
 }
+function gateShow(which){$('gate').hidden=false;['fLogin','fSignup','fFinish','fForgot'].forEach(f=>$(f).hidden=f!==which);
+  const first=$(which).querySelector('input');if(first)setTimeout(()=>first.focus(),50)}
+function gateHide(){$('gate').hidden=true}
+const AUTHMSG={'auth/invalid-credential':'Adresse ou mot de passe incorrect.','auth/wrong-password':'Adresse ou mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cette adresse : créez-le d’abord.','auth/invalid-email':'Adresse e-mail invalide.','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connectez-vous (ou « Mot de passe oublié »).','auth/weak-password':'Mot de passe trop court : 6 caractères au moins.','auth/too-many-requests':'Trop d’essais : patientez une minute.','auth/network-request-failed':'Pas de connexion internet.'};
+const amsg=e=>AUTHMSG[e&&e.code]||((e&&String(e.message||e).includes('PERMISSION'))?'Code de classe incorrect.':'Erreur : '+((e&&e.code)||'réessayez.'));
+let booted=false,signing=false,meOff=null;
+function bootLive(){if(booted)return;booted=true;
+  if(ST.live)ST.onConn(c=>setLive(c?'on':'off',c?'En direct avec l’enseignant':'Connexion perdue : réponses gardées ici'));
+  ST.onState(st=>{const n=st&&st.step||0;const codes=[];for(let i=1;i<=n;i++){if(st.codes&&st.codes[i])codes.push(st.codes[i]);else break}
+    unlockTo(codes);if(S){S.codes=codes;saveLocal()}
+    if(st&&st.msg&&st.msg.id&&st.msg.id!==lastMsg){if(lastMsg!==null&&Date.now()-st.msg.id<120000){toast(st.msg.t,true);logMsg(st.msg.t)}lastMsg=st.msg.id}else if(lastMsg===null)lastMsg=0},()=>{setLive('off','Lecture refusée.')});
+  ST.onMembres(m=>{MEMB=m||{};drawMembers()},()=>{});
+  ST.onMine(m=>{if(m&&m.g){if(m.g!==G)pick(m.g)}
+    else if(G){G=null;if(unsubG){try{unsubG()}catch(e){}unsubG=null}S=blank();document.querySelectorAll('.grp button').forEach(b=>b.setAttribute('aria-pressed','false'));render();drawMembers();$('cmsg').textContent='Choisissez votre groupe, en haut.'}
+    else{const last=(()=>{try{return localStorage.getItem('rivazur-live-last')}catch(e){return null}})();if(!ST.live&&last&&/^[1-4]$/.test(last))choose(last)}},()=>{});
+}
+function onUser(u){
+  if(meOff){try{meOff()}catch(e){}meOff=null}
+  if(!u){UID=null;ME=null;$('who').hidden=true;if(!booted)gateShow('fLogin');else location.reload();return}
+  if(u.isAnonymous){ST.logout();return}
+  UID=u.uid;
+  meOff=ST.onMe(me=>{if(!me||!me.prenom){if(!signing)gateShow('fFinish');return}
+    ME=me;$('whoName').textContent=myName();$('who').hidden=false;gateHide();bootLive();drawMembers()},()=>{if(!signing)gateShow('fFinish')});
+}
+$('toSignup').addEventListener('click',()=>gateShow('fSignup'));
+$('toForgot').addEventListener('click',()=>{$('pEm').value=$('lEm').value;gateShow('fForgot')});
+$('toLogin1').addEventListener('click',()=>gateShow('fLogin'));$('toLogin2').addEventListener('click',()=>gateShow('fLogin'));
+$('fOut').addEventListener('click',()=>{ST.logout()});
+$('logout').addEventListener('click',()=>{if(ST)ST.logout().then(()=>location.reload())});
+$('offline').addEventListener('click',()=>{gateHide();setLive('off','Sans compte : rien n’est envoyé. Codes à la main.');$('fb').open=true;
+  const last=(()=>{try{return localStorage.getItem('rivazur-live-last')}catch(e){return null}})();ST=null;if(last&&/^[1-4]$/.test(last))pick(last)});
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();$('lErr').textContent='';
+  try{await ST.login($('lEm').value.trim(),$('lPw').value)}catch(err){$('lErr').textContent=amsg(err)}});
+$('fForgot').addEventListener('submit',async e=>{e.preventDefault();const m=$('pErr');m.className='gerr';m.textContent='';
+  try{await ST.resetPw($('pEm').value.trim());m.className='gerr ok';m.textContent='Lien envoyé. Regardez votre boîte mail (et les indésirables).'}catch(err){m.textContent=amsg(err)}});
+const prof=(pre,nom,code)=>({prenom:pre.trim().slice(0,60),nom:nom.trim().slice(0,60),code:norm(code)});
+$('fSignup').addEventListener('submit',async e=>{e.preventDefault();const m=$('sErr');m.textContent='';const b=e.submitter;if(b)b.disabled=true;
+  signing=true;
+  try{await ST.signup($('sEm').value.trim(),$('sPw').value)}catch(err){m.textContent=amsg(err);signing=false;if(b)b.disabled=false;return}
+  try{await ST.register(prof($('sPre').value,$('sNom').value,$('sCode').value));signing=false}
+  catch(err){signing=false;$('fPre').value=$('sPre').value;$('fNom').value=$('sNom').value;gateShow('fFinish');$('fErr').textContent='Compte créé, mais le code de classe est incorrect : corrigez-le.'}
+  if(b)b.disabled=false});
+$('fFinish').addEventListener('submit',async e=>{e.preventDefault();const m=$('fErr');m.textContent='';
+  try{await ST.register(prof($('fPre').value,$('fNom').value,$('fCode').value))}catch(err){m.textContent=amsg(err)}});
 if(!PREVIEW)(async()=>{
-  try{ST=await makeStore()}catch(e){ST=null}
-  if(!ST){setLive('off','Hors connexion : saisissez les codes à la main.');$('fb').open=true}
-  else{
-    if(!ST.live)setLive('on','Mode démo');
-    try{await ST.anon()}catch(e){setLive('off','Connexion refusée : codes à la main.');$('fb').open=true}
-    if(ST.live)ST.onConn(c=>setLive(c?'on':'off',c?'En direct avec l’enseignant':'Connexion perdue : réponses gardées ici'));
-    ST.onState(st=>{const n=st&&st.step||0;const codes=[];for(let i=1;i<=n;i++){if(st.codes&&st.codes[i])codes.push(st.codes[i]);else break}
-      unlockTo(codes);if(S){S.codes=codes;saveLocal()}
-      if(st&&st.msg&&st.msg.id&&st.msg.id!==lastMsg){if(lastMsg!==null&&Date.now()-st.msg.id<120000){toast(st.msg.t,true);logMsg(st.msg.t)}lastMsg=st.msg.id}else if(lastMsg===null)lastMsg=0},()=>{setLive('off','Lecture refusée.')});
-  }
-  if(last&&/^[1-4]$/.test(last))pick(last);
+  try{ST=await makeStore({ephemeral:true})}catch(e){ST=null}
+  if(!ST){setLive('off','Hors connexion : saisissez les codes à la main.');$('fb').open=true;return}
+  if(!ST.live)setLive('on','Mode démo');
+  try{await ST.ready()}catch(e){}
+  ST.onAuth(onUser);
 })();
 }
 </script>

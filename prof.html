@@ -125,7 +125,7 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;gap:14px;align-items:center;transition:border-color .4s}
 .gcard.fresh{border-color:var(--teal)}
 .gcard .gn{font-size:15px;font-weight:600}
-.gcard .gm{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gm{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
 .gcard .ga{font-size:12px;color:var(--muted)}.gcard.fresh .ga{color:var(--teal)}
 .gp{flex:none;position:relative;width:58px;height:58px}
 .gp svg{position:absolute;inset:0}
@@ -149,6 +149,8 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .lcard.curL{border-color:#4D54D1;box-shadow:0 0 0 1px #4D54D1 inset}
 .ll b{display:block;font-size:17px}.ll span{font-size:13px;color:var(--muted)}
 .ll .cor{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.vote .au{font-size:12px;color:var(--muted);margin-top:2px}.gn .nm{margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
+.rost{table-layout:auto;width:100%}.rost th,.rost td{white-space:nowrap}
 .votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .vote{border-radius:14px;padding:10px 12px;background:var(--card);min-height:64px;position:relative}
 .vote .g{font-size:12px;color:var(--muted)}
@@ -177,7 +179,7 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 @media(max-width:1300px){.lcard{grid-template-columns:1fr}.concls,.exp{grid-template-columns:1fr}}
 </style>
 <section id="tab-rep">
-<div class="opts"><label><input type="checkbox" id="det"> Afficher « ce qui décide » et « à vérifier »</label><label><input type="checkbox" id="early"> Montrer les corrections avant l’étape suivante (pour toi)</label><label><input type="checkbox" id="hide"> Masquer les prénoms</label></div>
+<div class="opts"><label><input type="checkbox" id="det"> Afficher « ce qui décide » et « à vérifier »</label><label><input type="checkbox" id="early"> Montrer les corrections avant l’étape suivante (pour toi)</label><label><input type="checkbox" id="hide"> Masquer les noms</label></div>
 <div id="lines"></div>
 </section>
 <style>
@@ -227,7 +229,11 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 <section id="tab-con" hidden><div class="concls" id="concls"></div><p style="margin-top:14px"><button class="btn sec" type="button" id="projConcl">Projeter les conclusions</button></p></section>
 <section id="tab-exp" hidden><div class="exp">
 <div class="box"><h3>Grilles des groupes</h3><p>Les quatre grilles, avec la correction et les conclusions, dans un fichier qui s’ouvre dans Excel.</p><button class="btn" type="button" id="csv">Télécharger (CSV)</button> <button class="btn sec" type="button" id="copyall">Copier en texte</button><textarea class="copybox" id="copybox" hidden aria-label="Texte des grilles"></textarea></div>
-<div class="box"><h3>Réinitialiser</h3><p>Efface toutes les réponses et ramène tous les appareils à l’étape 0. À faire après ton test de la veille, ou pour rejouer le projet avec un autre groupe.</p><button class="btn danger" type="button" id="reset">Réinitialiser la séance</button></div>
+<div class="box" style="grid-column:1/-1"><h3>Comptes étudiants</h3><p>Chaque étudiant crée son compte (prénom, nom, e-mail, mot de passe) avec le <b>code de classe</b> ci-dessous, à donner en début d’heure. Sans ce code, l’inscription est refusée.</p>
+<p>Code de classe actuel : <b id="ccv" style="font-size:20px;letter-spacing:.08em">…</b></p><p class="err" id="ccwarn" hidden>Aucun code défini : personne ne peut s’inscrire. Choisis-en un.</p>
+<form id="ccform" style="display:flex;gap:8px;flex-wrap:wrap"><input id="ccin" placeholder="Nouveau code (ex. SOLAN26)" autocomplete="off" style="min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:6px 12px"><button class="btn sec" type="submit">Enregistrer</button></form><p id="ccmsg" style="color:var(--teal)"></p>
+<p id="rcount" style="margin-top:14px;font-weight:600"></p><div id="roster" style="max-height:420px;overflow:auto"></div><button class="btn sec" type="button" id="rcsv" style="margin-top:10px">Liste des inscrits (CSV)</button></div>
+<div class="box"><h3>Réinitialiser</h3><p>Efface toutes les réponses et la composition des groupes, et ramène tous les appareils à l’étape 0. Les comptes étudiants sont conservés. À faire après ton test de la veille, ou pour rejouer le projet avec un autre groupe.</p><button class="btn danger" type="button" id="reset">Réinitialiser la séance</button></div>
 <div class="box"><h3>Raccourcis clavier</h3><p><kbd>→</kbd> ouvrir l’étape suivante · <kbd>←</kbd> revenir · <kbd>P</kbd> projeter · en projection : <kbd>Espace</kbd> révéler, <kbd>C</kbd> correction, <kbd>↑</kbd><kbd>↓</kbd> poste précédent ou suivant, <kbd>Échap</kbd> fermer.</p></div>
 <div class="box"><h3>Session</h3><p id="sessinfo"></p></div>
 </div></section>
@@ -284,7 +290,18 @@ function setPath(obj, path, val) {
   for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
   if (val === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = val;
 }
-async function makeStore() {
+// Signe chaque réponse écrite avec l'identifiant de son auteur.
+function sign(obj, uid) {
+  if (!uid) return obj; const o = { ...obj };
+  for (const k of Object.keys(obj)) {
+    const m = /^a\/([^/]+)\//.exec(k); if (m) o['a/' + m[1] + '/u'] = uid;
+    if (k === 'concl') o.cu = uid;
+    if (k === 'a' && obj.a) { o.a = {}; for (const [id, v] of Object.entries(obj.a)) o.a[id] = { ...v, u: uid }; }
+  }
+  return o;
+}
+async function makeStore(opts) {
+  opts = opts || {};
   if (LIVE) {
     const V = '10.12.2';
     const [A, D, U] = await Promise.all([
@@ -292,18 +309,31 @@ async function makeStore() {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
     const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    if (opts.ephemeral) { try { await U.setPersistence(auth, U.browserSessionPersistence); } catch (e) {} }
     const base = 'sessions/' + SID; const r = p => D.ref(db, p);
     return {
       live: true, session: SID,
-      anon: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser ? auth.currentUser : (await U.signInAnonymously(auth)).user; },
+      anon: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser; },
+      ready: async () => { if (auth.authStateReady) await auth.authStateReady(); return auth.currentUser; },
+      uid: () => auth.currentUser ? auth.currentUser.uid : null,
       login: (e, p) => U.signInWithEmailAndPassword(auth, e, p),
+      signup: (e, p) => U.createUserWithEmailAndPassword(auth, e, p),
+      resetPw: e => { auth.languageCode = 'fr'; return U.sendPasswordResetEmail(auth, e); },
+      register: prof => D.set(r('eleves/' + auth.currentUser.uid), { ...prof, email: auth.currentUser.email, at: D.serverTimestamp() }),
+      onMe: (cb, err) => D.onValue(r('eleves/' + auth.currentUser.uid), s => cb(s.val()), err),
+      join: (g, n) => D.set(r(base + '/membres/' + auth.currentUser.uid), { g: String(g), n, at: D.serverTimestamp() }),
+      onMine: (cb, err) => D.onValue(r(base + '/membres/' + auth.currentUser.uid), s => cb(s.val()), err),
+      onMembres: (cb, err) => D.onValue(r(base + '/membres'), s => cb(s.val() || {}), err),
+      onEleves: (cb, err) => D.onValue(r('eleves'), s => cb(s.val() || {}), err),
+      getClassCode: () => D.get(r('secret/classe')).then(s => s.val()),
+      setClassCode: c => D.set(r('secret/classe'), c),
       logout: () => U.signOut(auth),
       onAuth: cb => U.onAuthStateChanged(auth, cb),
       onConn: cb => D.onValue(r('.info/connected'), s => cb(!!s.val())),
       onState: (cb, err) => D.onValue(r(base + '/state'), s => cb(s.val() || { step: 0 }), err),
       onGroup: (g, cb, err) => D.onValue(r(base + '/groups/' + g), s => cb(s.val() || {}), err),
       onGroups: (cb, err) => D.onValue(r(base + '/groups'), s => cb(s.val() || {}), err),
-      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...obj, at: D.serverTimestamp() }),
+      patchGroup: (g, obj) => D.update(r(base + '/groups/' + g), { ...sign(obj, auth.currentUser && auth.currentUser.uid), at: D.serverTimestamp() }),
       setState: st => D.set(r(base + '/state'), { ...st, at: D.serverTimestamp() }),
       reset: () => D.set(r(base), null),
       codes: () => D.get(r('secret/codes')).then(s => s.val())
@@ -311,20 +341,29 @@ async function makeStore() {
   }
   // Mode démo : tout reste dans ce navigateur ; les onglets ouverts se synchronisent.
   const KEY = 'rivazur-demo-' + SID; const subs = new Set();
+  let DUID = null; try { DUID = sessionStorage.getItem('rivazur-demo-uid'); if (!DUID) { DUID = 'demo' + Math.random().toString(36).slice(2, 7); sessionStorage.setItem('rivazur-demo-uid', DUID); } } catch (e) { DUID = 'demo'; }
+  const DME = { prenom: 'Élève ' + DUID.slice(-3).toUpperCase(), nom: 'Démo', email: 'demo' };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } };
   const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)) } catch (e) {} subs.forEach(f => f(d)); };
   window.addEventListener('storage', e => { if (e.key === KEY) { const d = load(); subs.forEach(f => f(d)); } });
   const sub = (pick, cb) => { const f = d => cb(pick(d)); subs.add(f); setTimeout(() => f(load()), 0); return () => subs.delete(f); };
   return {
     live: false, session: SID,
-    anon: () => Promise.resolve({ uid: 'demo' }),
+    anon: () => Promise.resolve({ uid: DUID }), ready: () => Promise.resolve({ uid: DUID }), uid: () => DUID,
     login: () => Promise.resolve({ uid: 'demo' }), logout: () => Promise.resolve(),
-    onAuth: cb => setTimeout(() => cb({ uid: 'demo', email: 'mode démo' }), 0),
+    signup: () => Promise.resolve({ uid: DUID }), resetPw: () => Promise.resolve(),
+    register: () => Promise.resolve(), onMe: cb => setTimeout(() => cb(DME), 0),
+    join: (g, n) => { const d = load(); d.membres = d.membres || {}; d.membres[DUID] = { g: String(g), n, at: Date.now() }; save(d); return Promise.resolve(); },
+    onMine: cb => sub(d => (d.membres || {})[DUID] || null, cb),
+    onMembres: cb => sub(d => d.membres || {}, cb),
+    onEleves: cb => sub(d => { const e = {}; for (const [u, m] of Object.entries(d.membres || {})) e[u] = { prenom: m.n, nom: '', email: '' }; return e; }, cb),
+    getClassCode: () => Promise.resolve(localStorage.getItem(KEY + '-classe')), setClassCode: c => { localStorage.setItem(KEY + '-classe', c); return Promise.resolve(); },
+    onAuth: cb => setTimeout(() => cb({ uid: DUID, email: 'mode démo' }), 0),
     onConn: cb => setTimeout(() => cb(true), 0),
     onState: cb => sub(d => d.state || { step: 0 }, cb),
     onGroup: (g, cb) => sub(d => (d.groups || {})[g] || {}, cb),
     onGroups: cb => sub(d => d.groups || {}, cb),
-    patchGroup: (g, obj) => { const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
+    patchGroup: (g, obj) => { obj = sign(obj, DUID); const d = load(); d.groups = d.groups || {}; d.groups[g] = d.groups[g] || {}; for (const [k, v] of Object.entries(obj)) setPath(d.groups[g], k, v); d.groups[g].at = Date.now(); save(d); return Promise.resolve(); },
     setState: st => { const d = load(); d.state = { ...st, at: Date.now() }; save(d); return Promise.resolve(); },
     reset: () => { save({}); return Promise.resolve(); },
     codes: () => Promise.resolve(window.RIVAZUR_DEMO_CODES || null)
@@ -373,12 +412,17 @@ function tick(){
   renderGroups();
 }
 function online(){let n=0;for(const g of [1,2,3,4]){const d=groups[g];if(d&&d.at&&Date.now()-d.at<180000)n++}return n}
+let MEMB={},ELEVES={};
+function who(u){if(!u)return '';const e=ELEVES[u];if(e)return ((e.prenom||'')+' '+(e.nom||'')).trim();const m=MEMB[u];return m?m.n:'?'}
+function shortWho(u){if(!u)return '';const e=ELEVES[u];if(e)return (e.prenom||'')+' '+((e.nom||'').slice(0,1)+(e.nom?'.':''));const m=MEMB[u];return m?m.n:'?'}
+function memNames(g){return Object.values(MEMB).filter(m=>m&&m.g===String(g)).map(m=>m.n).join(', ')}
+function memCount(g){return Object.values(MEMB).filter(m=>m&&m.g===String(g)).length}
 function renderGroups(){
   const cur=LINES.filter(l=>l.step===step);const hide=$('hide').checked;
   $('groups').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};const a=d.a||{};const done=cur.filter(l=>a[l.id]&&a[l.id].v).length+(step===5&&d.concl?1:0);const tot=cur.length+(step===5?1:0);
     const fr=tot?done/tot:0;const fresh=d.at&&Date.now()-d.at<120000;
     return `<div class="gcard${fresh?' fresh':''}"><div class="gp"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="24" fill="none" stroke="#33377A" stroke-width="7"/><circle cx="29" cy="29" r="24" fill="none" stroke="${fr>=1?'#65D5C5':'#FF6136'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="${150.8*(1-fr)}" transform="rotate(-90 29 29)"/></svg><span>${g}</span></div>
-<div><div class="gn">Groupe ${g}${tot?` · ${done}/${tot}`:''}</div><div class="gm">${hide?'':esc(d.mem||'pas encore de prénoms')}</div><div class="ga">${d.at?(fresh?'actif à l’instant':'dernière activité '+hhmm(new Date(d.at))):'pas encore connecté'}</div></div></div>`}).join('');
+<div><div class="gn">Groupe ${g}${tot?` · ${done}/${tot}`:''}<span class="nm">${memCount(g)} élève${memCount(g)>1?'s':''}</span></div><div class="gm">${hide?'':esc(memNames(g)||'personne n’a encore rejoint')}</div><div class="ga">${d.at?(fresh?'actif à l’instant':'dernière activité '+hhmm(new Date(d.at))):'pas encore connecté'}</div></div></div>`}).join('');
   const n=online();$('online').textContent=n+' groupe'+(n>1?'s':'')+' actif'+(n>1?'s':'');
 }
 function drawPilot(){
@@ -399,12 +443,12 @@ function drawLines(){
     const cnt={oui:0,non:0,autre:0};
     const votes=[1,2,3,4].map(g=>{const a=((groups[g]||{}).a||{})[l.id]||{};if(a.v)cnt[a.v]++;
       const key=l.id+g;const changed=prevVotes[key]!==undefined&&prevVotes[key]!==a.v;prevVotes[key]=a.v;
-      return `<div class="vote ${a.v||''}${changed?' pop':''}"><div class="g">Groupe ${g}</div><div class="v">${a.v?VS[a.v]:'—'}</div>${a.v&&show?`<span class="m ${a.v===c.v?'ok':'ko'}">${a.v===c.v?'juste':'à revoir'}</span>`:''}${det?`<div class="why">${esc(KEYS[a.k]||'—')}${a.t?' · '+esc(a.t):''}</div>`:''}</div>`}).join('');
+      return `<div class="vote ${a.v||''}${changed?' pop':''}"><div class="g">Groupe ${g}</div><div class="v">${a.v?VS[a.v]:'—'}</div>${a.u&&!$('hide').checked?`<div class="au">${esc(shortWho(a.u))}</div>`:''}${a.v&&show?`<span class="m ${a.v===c.v?'ok':'ko'}">${a.v===c.v?'juste':'à revoir'}</span>`:''}${det?`<div class="why">${esc(KEYS[a.k]||'—')}${a.t?' · '+esc(a.t):''}</div>`:''}</div>`}).join('');
     const tot=cnt.oui+cnt.non+cnt.autre;
     return `<div class="lcard${openL?'':' wait'}${l.step===step?' curL':''}"><div class="ll"><b>${esc(l.label)}</b><span>${esc(l.sub)} · étape ${l.step}</span><br>${openL?(show?`<span class="cor">Correction <span class="vchip ${c.v}">${VS[c.v]}</span></span>`:'<span class="cor">Correction cachée</span>'):'<span class="cor">Scellé</span>'}</div>
 <div class="votes">${openL?votes:''}</div>
 <div class="dist">${openL?`<div class="bar" aria-label="Répartition des verdicts"><i style="width:${cnt.oui*25}%;background:var(--oui)"></i><i style="width:${cnt.non*25}%;background:var(--non)"></i><i style="width:${cnt.autre*25}%;background:var(--autre)"></i></div><div class="leg"><span>Oui <b>${cnt.oui}</b></span><span>Non <b>${cnt.non}</b></span><span>Autre <b>${cnt.autre}</b></span><span>${4-tot} sans réponse</span></div><button class="btn sec pj" type="button" data-pj="${l.id}">Projeter ce poste</button>`:''}</div></div>`}).join('');
-  $('concls').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};return `<div class="cc"><h3>Groupe ${g}</h3><p>${esc(d.concl||(step>=5?'Pas encore de conclusion.':'La conclusion s’écrit à l’étape 5.'))}</p></div>`}).join('');
+  $('concls').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};return `<div class="cc"><h3>Groupe ${g}${d.cu&&!$('hide').checked?` <small style="font-weight:400;color:var(--muted)">· rédigée par ${esc(who(d.cu))}</small>`:''}</h3><p>${esc(d.concl||(step>=5?'Pas encore de conclusion.':'La conclusion s’écrit à l’étape 5.'))}</p></div>`}).join('');
 }
 function drawAll(){if(!STEPS.length)return;drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
 
@@ -425,7 +469,7 @@ $('der').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(
 // ---- aperçu étudiant ----
 const pv={step:0,group:0,follow:false,frame:null,win:null,lastKey:''};
 function pvPayload(n){const g=pv.group;const d=g?(groups[g]||{}):{};const codes=[];for(let i=1;i<=n;i++)codes.push(CODES[i]);
-  return {type:'rivazur-preview',codes,group:g||null,a:d.a||{},concl:d.concl||'',mem:$('hide').checked?'':(d.mem||'')}}
+  return {type:'rivazur-preview',codes,group:g||null,a:d.a||{},concl:d.concl||'',mem:$('hide').checked?'':memNames(g)}}
 function pvPost(msg){for(const w of [pv.frame&&pv.frame.contentWindow,pv.win&&!pv.win.closed?pv.win:null])if(w)try{w.postMessage(msg,location.origin)}catch(e){}}
 function pvSend(force){if(!CODES)return;const m=pvPayload(pv.step);const key=JSON.stringify(m);if(!force&&key===pv.lastKey)return;pv.lastKey=key;pvPost(m)}
 function pvDraw(){
@@ -482,12 +526,24 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)s
 $('mform').addEventListener('submit',e=>{e.preventDefault();sendMsg($('mtext').value);$('mtext').value=''});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['rep','ape','der','con','exp'].forEach(t=>$('tab-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='ape')pvOpen()});
 ['det','early','hide'].forEach(id=>$(id).addEventListener('change',drawAll));
-function rows(){const out=[['Groupe','Membres','Poste','Verdict','Ce qui décide','À vérifier','Correction','Juste']];
-  for(const g of [1,2,3,4]){const d=groups[g]||{};const a=d.a||{};
-    for(const l of LINES){const x=a[l.id]||{};out.push([g,d.mem||'',l.label,VERD[x.v]||'',KEYS[x.k]||'',x.t||'',VERD[CORR[l.id].v],x.v?(x.v===CORR[l.id].v?'oui':'non'):''])}
-    out.push([g,d.mem||'','Conclusion',d.concl||'','','','',''])}return out}
-$('csv').addEventListener('click',()=>{const csv='﻿'+rows().map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Rivazur-grilles-seance4.csv';document.body.appendChild(a);a.click();a.remove();$('msg').textContent='Fichier CSV téléchargé.'});
+function rows(){const out=[['Groupe','Membres','Poste','Verdict','Ce qui décide','À vérifier','Correction','Juste','Dernière réponse par']];
+  for(const g of [1,2,3,4]){const d=groups[g]||{};const a=d.a||{};const mn=memNames(g);
+    for(const l of LINES){const x=a[l.id]||{};out.push([g,mn,l.label,VERD[x.v]||'',KEYS[x.k]||'',x.t||'',VERD[CORR[l.id].v],x.v?(x.v===CORR[l.id].v?'oui':'non'):'',who(x.u)])}
+    out.push([g,mn,'Conclusion',d.concl||'','','','','',who(d.cu)])}return out}
+function dl(name,rs){const csv='\ufeff'+rs.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function rosterRows(){const cnt={};for(const g of [1,2,3,4]){const d=groups[g]||{};for(const x of Object.values(d.a||{}))if(x&&x.u)cnt[x.u]=(cnt[x.u]||0)+1;if(d.cu)cnt[d.cu]=(cnt[d.cu]||0)+1}
+  const ids=new Set([...Object.keys(ELEVES),...Object.keys(MEMB)]);
+  return [...ids].map(u=>{const e=ELEVES[u]||{};const m=MEMB[u];return {u,nom:e.nom||'',prenom:e.prenom||(m?m.n:''),email:e.email||'',g:m?m.g:'',n:cnt[u]||0}})
+    .sort((a,b)=>(a.g||'9').localeCompare(b.g||'9')||a.nom.localeCompare(b.nom,'fr'))}
+function drawRoster(){const rs=rosterRows();const inG=rs.filter(r=>r.g).length;
+  $('rcount').textContent=`${Object.keys(ELEVES).length} inscrit${Object.keys(ELEVES).length>1?'s':''} au cours · ${inG} dans un groupe aujourd’hui`;
+  $('roster').innerHTML=rs.length?`<table class="ctab rost"><thead><tr><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Groupe</th><th>Réponses</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.nom)}</td><td>${esc(r.prenom)}</td><td>${esc(r.email)}</td><td>${r.g?'Groupe '+r.g:'<span style="color:var(--muted)">absent de la séance</span>'}</td><td>${r.n}</td></tr>`).join('')}</tbody></table>`:'<p>Personne ne s’est encore inscrit.</p>'}
+$('csv').addEventListener('click',()=>{dl('Rivazur-grilles-seance4.csv',rows());$('msg').textContent='Fichier CSV téléchargé.'});
+$('rcsv').addEventListener('click',()=>{dl('Rivazur-inscrits-seance4.csv',[['Nom','Prénom','E-mail','Groupe','Réponses données'],...rosterRows().map(r=>[r.nom,r.prenom,r.email,r.g,r.n])]);$('msg').textContent='Liste des inscrits téléchargée.'});
+$('ccform').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('ccin').value);if(v.length<4){$('ccmsg').textContent='4 caractères au moins (lettres et chiffres).';return}
+  try{await ST.setClassCode(v);$('ccmsg').textContent='Code enregistré.';$('ccin').value='';showCC(v)}catch(err){$('ccmsg').textContent='Enregistrement refusé.'}});
+function showCC(v){$('ccv').textContent=v||'aucun';$('ccwarn').hidden=!!v}
 $('copyall').addEventListener('click',()=>{const txt=rows().map(r=>r.join(' | ')).join('\n');const box=$('copybox');
   try{navigator.clipboard.writeText(txt).then(()=>{$('msg').textContent='Grilles copiées.'},()=>{box.hidden=false;box.value=txt;box.select()})}catch(e){box.hidden=false;box.value=txt;box.select()}});
 $('reset').addEventListener('click',async e=>{const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : tout effacer et revenir à l’étape 0';return}
@@ -499,9 +555,12 @@ async function start(){
   $('mode').textContent=ST.live?`Séance 4 · Projet B · session « ${ST.session} » · en direct`:'Séance 4 · Projet B · MODE DÉMO (onglets de ce navigateur)';
   $('sessinfo').textContent=ST.live?`Session « ${ST.session} », base Firebase en direct.`:'Mode démo : config.js n’est pas rempli.';
   let codes=null;try{codes=await ST.codes()}catch(e){}
-  if(!codes||!prepare(codes)){$('ctitle').textContent='Codes introuvables';$('notes').innerHTML='<p>Importe import-codes.json dans Firebase (voir LISEZMOI).</p>';return}
+  if(!codes||!prepare(codes)){$('ctitle').textContent=ST.live?'Accès refusé ou codes introuvables':'Codes introuvables';$('notes').innerHTML='<p>Importe import-codes.json dans Firebase (voir LISEZMOI).</p>';return}
   ST.onState(st=>{const n=(st&&st.step)||0;openedAt=(st&&(st.openedAt||st.at))||null;step=n;lastState=st||{};drawAll()},()=>{$('msg').textContent='Lecture refusée : vérifie les règles Firebase.'});
-  ST.onGroups(g=>{groups=g||{};drawAll()});
+  ST.onGroups(g=>{groups=g||{};drawAll();drawRoster()});
+  ST.onMembres(m=>{MEMB=m||{};drawAll();drawRoster()},()=>{});
+  ST.onEleves(e=>{ELEVES=e||{};drawAll();drawRoster()},()=>{});
+  ST.getClassCode().then(showCC,()=>showCC(null));
   drawAll();setInterval(tick,1000);tick();
 }
 (async()=>{
