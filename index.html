@@ -428,7 +428,7 @@ async function makeStore(opts) {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
-    const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    const app = opts.ephemeral ? A.initializeApp(CFG.firebase, 'eleve') : A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
     if (opts.ephemeral) { try { await U.setPersistence(auth, U.browserSessionPersistence); } catch (e) {} }
     const base = 'sessions/' + SID; const r = p => D.ref(db, p);
     return {
