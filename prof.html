@@ -62,10 +62,71 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 <div class="t"><p id="mode">Séance 4 · Projet B</p><h1>Pilotage Rivazur</h1></div>
 <span class="livepill"><span class="d"></span><span id="online">0 groupe connecté</span></span>
 <span class="clock" id="clock">--:--</span>
+<div class="vt" role="group" aria-label="Affichage"><button type="button" id="vCock" aria-pressed="true">Cockpit</button><button type="button" id="vDet" aria-pressed="false">Détails</button></div>
 <button class="btn sec" type="button" id="projBtn">Projeter <kbd>P</kbd></button>
 <button class="btn ghost" type="button" id="out">Se déconnecter</button>
 </div></header>
 
+<style>
+.vt{display:flex;background:var(--card);border-radius:20px;padding:3px}.vt button{border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:17px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}.vt button[aria-pressed=true]{background:var(--or);color:#101828}
+.ck{max-width:1500px;margin:0 auto;padding:18px 24px 60px;display:grid;gap:16px}
+.frise{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.fs{position:relative;border:2px solid transparent;background:var(--panel);border-radius:16px;padding:10px 12px 10px;text-align:left;cursor:pointer;color:var(--muted);font:inherit}
+.fs b{display:block;font-size:15px;color:inherit}.fs span{font-size:12px}
+.fs.done{color:#B8BBED}.fs.done::after{content:"✓";position:absolute;right:10px;top:8px;color:var(--teal)}
+.fs.live{background:var(--or);color:#101828}.fs.live span{color:#101828}
+.fs.live::before{content:"EN DIRECT";position:absolute;top:-10px;left:10px;background:#fff;color:#B43A15;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:8px}
+.fs.view{border-color:#fff}
+.fs:hover{border-color:var(--line)}
+.ban{display:flex;align-items:center;gap:14px;background:#33377A;border:1px dashed #8E93E8;border-radius:16px;padding:12px 18px;font-size:15px}
+.ban b{color:#fff}.ban .btn{margin-left:auto}
+.ckg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 26px}
+.kick{margin:0;font-size:14px;color:var(--teal);font-weight:600}.kick.cons{color:#B8BBED}
+.big{margin:4px 0 2px;font-size:34px;line-height:1.15}
+.when{margin:0 0 16px;color:var(--muted);font-size:15px}
+.pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.pl{border-radius:16px;padding:10px 14px;background:var(--card)}
+.pl b{display:block;font-size:15px}.pl span{font-size:13px;color:var(--muted)}
+.pl.ok{background:rgba(101,213,197,.16)}.pl.ok span{color:var(--teal)}
+.pl.go{background:rgba(245,196,81,.14)}.pl.go span{color:#F5C451}
+.pl.ko{background:rgba(255,97,54,.18)}.pl.ko span{color:#FF8A66}
+.pl.off{opacity:.55}
+.say{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+.say h3{margin:0 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal)}
+.say .q{margin:0;font-size:22px;line-height:1.4;color:#fff}
+.say p{margin:0;font-size:16px;line-height:1.5}
+.say .pg{background:rgba(255,97,54,.12);border-radius:14px;padding:10px 14px}.say .pg h3{color:#FFB199}
+.sug{background:#2F7FD0;border-radius:24px;padding:20px 22px;color:#fff}
+.sug .k{margin:0;font-size:13px;font-weight:600;opacity:.9}
+.sug .w{margin:6px 0 4px;font-size:21px;font-weight:600;line-height:1.3}
+.sug .y{margin:0 0 14px;font-size:14px;opacity:.9}
+.sug .btn{width:100%;min-height:56px;font-size:17px;background:#fff;color:#101828}
+.sug .nx{margin:10px 0 0;font-size:13px;opacity:.85}
+.live2{display:grid;gap:8px;margin-top:4px}
+.live2 .btn{width:100%;min-height:46px}
+.need summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none}.need summary::before{content:"▸ ";color:var(--teal)}.need[open] summary::before{content:"▾ "}
+.need{border-top:1px solid var(--line);padding:10px 0 4px}.need:first-of-type{border-top:0}
+.sc{font-size:14px;color:var(--muted);margin:10px 0 0}
+.sc b{color:#fff;letter-spacing:.08em}
+@media(max-width:1100px){.ckg{grid-template-columns:1fr}.frise{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<main class="ck" id="cockpit">
+<nav class="frise" id="frise" aria-label="Étapes de l’exercice"></nav>
+<div class="ban" id="ban" hidden></div>
+<div class="ckg">
+<section class="card" id="ckMain"></section>
+<aside style="display:grid;gap:16px">
+<div class="sug" id="sug"></div>
+<div class="card" style="padding:16px 22px"><div class="live2" id="live2"></div><p class="sc" id="ckCode"></p></div>
+<div class="card" style="padding:10px 22px">
+<details class="need" id="nCor"><summary>Corrigé de cette étape</summary><div id="ckCor"></div></details>
+<details class="need"><summary>Message aux groupes</summary><div class="chips" id="chips2"></div><form id="mform2" style="display:flex;gap:8px"><input id="mtext2" maxlength="140" placeholder="Message libre…" aria-label="Message libre aux groupes" style="flex:1;min-height:42px;border-radius:21px;border:1px solid var(--line);background:var(--card);padding:6px 14px;color:inherit"><button class="btn" type="submit">Envoyer</button></form><p class="sent" id="sent2" aria-live="polite"></p></details>
+<details class="need"><summary>Raccourcis</summary><p style="font-size:14px;margin:6px 0"><kbd>←</kbd> <kbd>→</kbd> feuilleter les étapes (rien ne change pour les étudiants) · <kbd>Entrée</kbd> faire l’action suggérée · <kbd>Échap</kbd> revenir au direct · <kbd>P</kbd> projeter</p></details>
+</div>
+</aside>
+</div>
+</main>
 <style>
 .wrap{max-width:1700px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
 .pilot{position:sticky;top:86px;display:flex;flex-direction:column;gap:14px}
@@ -99,7 +160,7 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .sent{font-size:13px;color:var(--teal);margin:6px 0 0;min-height:18px}
 @media(max-width:1100px){.wrap{grid-template-columns:1fr}.pilot{position:static}}
 </style>
-<div class="wrap">
+<div class="wrap" id="details" hidden>
 <aside class="pilot">
 <div class="box cur">
 <p class="k" id="ck">Étape en cours</p>
@@ -107,8 +168,8 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 <p class="sub" id="csub">15 h 45 → 15 h 50</p>
 <div class="ring"><svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="#33377A" stroke-width="10"/><circle id="arc" cx="46" cy="46" r="38" fill="none" stroke="#65D5C5" stroke-width="10" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8" transform="rotate(-90 46 46)" style="transition:stroke-dashoffset 1s linear,stroke .3s"/></svg>
 <div><p class="rt" id="rt">—</p><p class="rs" id="rs">avant la fin prévue</p></div></div>
-<button class="btn nextbtn" type="button" id="next">Ouvrir l’étape 1<small>Dossiers A et B · <kbd>→</kbd></small></button>
-<div class="row2"><button class="btn sec" type="button" id="prev">← Revenir</button><button class="btn sec" type="button" id="projLine">Projeter le piège</button></div>
+<button class="btn nextbtn" type="button" id="next">Ouvrir l’étape 1<small>Dossiers A et B</small></button>
+<div class="row2"><button class="btn sec" type="button" id="prev">← Faire reculer</button><button class="btn sec" type="button" id="projLine">Projeter le piège</button></div>
 <p class="codeh" id="codeh"></p>
 </div>
 <div class="box"><ol class="stepper" id="stepper"></ol></div>
@@ -308,7 +369,7 @@ async function makeStore(opts) {
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`),
       import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`)]);
-    const app = A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
+    const app = opts.ephemeral ? A.initializeApp(CFG.firebase, 'eleve') : A.initializeApp(CFG.firebase); const db = D.getDatabase(app); const auth = U.getAuth(app);
     if (opts.ephemeral) { try { await U.setPersistence(auth, U.browserSessionPersistence); } catch (e) {} }
     const base = 'sessions/' + SID; const r = p => D.ref(db, p);
     return {
@@ -409,7 +470,7 @@ function tick(){
   $('rs').textContent=openedAt?(left>=0?'restantes sur '+Math.round(dur/60)+' min prévues':'de dépassement'):'durée prévue';
   const frac=openedAt?Math.min(1,Math.max(0,el/dur)):0;
   const arc=$('arc');arc.style.strokeDashoffset=String(238.8*(1-frac));arc.style.stroke=left<0?'#FF8A66':(left<120?'#F5C451':'#65D5C5');
-  renderGroups();
+  renderGroups();if(MODE.v==='ck'&&Date.now()%5000<1000)drawCockpit();
 }
 function online(){let n=0;for(const g of [1,2,3,4]){const d=groups[g];if(d&&d.at&&Date.now()-d.at<180000)n++}return n}
 let MEMB={},ELEVES={};
@@ -429,7 +490,7 @@ function drawPilot(){
   const s=STEPS[step];$('ck').textContent='Étape en cours · '+step+' sur 6';$('ctitle').textContent='Étape '+step+' · '+s.title;
   $('csub').textContent=TIMES[step].replace(':',' h ')+' → '+TIMES[step+1].replace(':',' h ')+(openedAt?' · ouverte à '+hhmm(new Date(openedAt)):'');
   const nx=STEPS[step+1];$('next').disabled=step>=6;
-  $('next').innerHTML=step>=6?'Toutes les étapes sont ouvertes':`Ouvrir l’étape ${step+1}<small>${esc(nx.title)} · <kbd>→</kbd></small>`;
+  $('next').innerHTML=step>=6?'Toutes les étapes sont ouvertes':`Ouvrir l’étape ${step+1}<small>${esc(nx.title)} · pour les étudiants</small>`;
   $('prev').disabled=step===0;$('projLine').disabled=!PIEGE[step];
   $('codeh').innerHTML=step>=6?'':`Code de secours de l’étape ${step+1} : <b>${esc(CODES[step+1])}</b>`;
   $('stepper').innerHTML=STEPS.map((x,i)=>`<li class="${i===step?'now':(i<step?'done':'')}"><span class="n">${i}</span><span>${esc(x.title)}</span><span class="tm">${TIMES[i].replace(':',' h ')}</span></li>`).join('');
@@ -450,7 +511,71 @@ function drawLines(){
 <div class="dist">${openL?`<div class="bar" aria-label="Répartition des verdicts"><i style="width:${cnt.oui*25}%;background:var(--oui)"></i><i style="width:${cnt.non*25}%;background:var(--non)"></i><i style="width:${cnt.autre*25}%;background:var(--autre)"></i></div><div class="leg"><span>Oui <b>${cnt.oui}</b></span><span>Non <b>${cnt.non}</b></span><span>Autre <b>${cnt.autre}</b></span><span>${4-tot} sans réponse</span></div><button class="btn sec pj" type="button" data-pj="${l.id}">Projeter ce poste</button>`:''}</div></div>`}).join('');
   $('concls').innerHTML=[1,2,3,4].map(g=>{const d=groups[g]||{};return `<div class="cc"><h3>Groupe ${g}${d.cu&&!$('hide').checked?` <small style="font-weight:400;color:var(--muted)">· rédigée par ${esc(who(d.cu))}</small>`:''}</h3><p>${esc(d.concl||(step>=5?'Pas encore de conclusion.':'La conclusion s’écrit à l’étape 5.'))}</p></div>`}).join('');
 }
-function drawAll(){if(!STEPS.length)return;drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
+let VIEW=null,HSENT=new Set(),PJD=new Set(),SUG=null,MSENT=new Set();const MODE={v:'ck'};
+const hm=t=>t.replace(':',' h ');
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
+function stLines(n){return LINES.filter(l=>l.step===n)}
+function gStat(g,n){const d=groups[g]||{};const a=d.a||{};const ls=stLines(n);const tot=ls.length+(n===5?1:0);
+  const done=ls.filter(l=>a[l.id]&&a[l.id].v).length+(n===5&&d.concl&&d.concl.trim().length>20?1:0);
+  const ok=ls.filter(l=>a[l.id]&&a[l.id].v===(CORR[l.id]||{}).v).length;return {tot,done,ok,mem:memCount(g),at:d.at}}
+function elapsed(){return openedAt?(Date.now()-openedAt)/1000:0}
+function stepDur(n){return (tmin(TIMES[n+1])-tmin(TIMES[n]))*60}
+function present(){return [1,2,3,4].filter(g=>memCount(g)>0||(groups[g]&&groups[g].at))}
+function worstLine(n){let best=null,bw=-1;for(const l of stLines(n)){let w=0,ans=0;for(const g of [1,2,3,4]){const x=((groups[g]||{}).a||{})[l.id];if(x&&x.v){ans++;if(x.v!==CORR[l.id].v)w++}}if(ans&&w>bw){bw=w;best=l}}return best?{l:best,w:bw}:null}
+function suggest(){const L=step,el=elapsed(),left=stepDur(L)-el,pres=present();
+  const open1=n=>({w:`Ouvrir l’étape ${n} pour les étudiants`,b:`Ouvrir l’étape ${n}`,f:()=>setStep(n)});
+  if(L>=6)return {k:'Séance terminée',w:'Récupère les grilles et les conclusions',y:'Toutes les étapes sont ouvertes.',b:'Télécharger les grilles (CSV)',f:()=>$('csv').click()};
+  if(L>=1&&stLines(L-1).length&&el<360){const wl=worstLine(L-1);if(wl&&!PJD.has(wl.l.id))return {k:'Mise en commun',w:`Projette « ${wl.l.label} »`,y:wl.w?`${wl.w} groupe${wl.w>1?'s se sont trompés':' s’est trompé'} sur ce poste de l’étape ${L-1}.`:`Tous les groupes ont juste : projette-le vite pour valider.`,b:'Projeter ce poste',f:()=>openProj('line',wl.l.id),nx:`Ensuite : laisse travailler sur l’étape ${L}.`}}
+  if(L===0){if(pres.length>=4)return {k:'Les 4 groupes sont là',w:'Lance le premier dossier',y:'Tout le monde est connecté.',...open1(1),b:'Ouvrir l’étape 1'};
+    if(left<0)return {k:'Il est l’heure',w:'Lance le premier dossier',y:`${pres.length} groupe${pres.length>1?'s':''} sur 4 connecté${pres.length>1?'s':''}. Les retardataires rattraperont.`,...open1(1),b:'Ouvrir l’étape 1'};
+    return {k:'Accueil',w:`Attends les groupes : ${pres.length} sur 4`,y:'Annonce le code de classe AZUR et l’adresse (diapo 14).',b:null}}
+  const tot=gStat(1,L).tot;const st=pres.map(g=>({g,...gStat(g,L)}));
+  const stuck=st.filter(x=>x.tot&&x.done===0&&el>240);
+  if(stuck.length){const ls=stLines(L);const hs=ls.flatMap(l=>((TEACH.lines[l.id]||{}).hints||[]));const h=hs.find(x=>!HSENT.has(x));
+    if(h)return {k:'Un groupe bloque',w:`Groupe${stuck.length>1?'s':''} ${stuck.map(x=>x.g).join(', ')} : rien de répondu`,y:`Indice à envoyer : « ${h} »`,b:'Envoyer cet indice',f:()=>sendHint(h),nx:'Ou passe le voir à sa table.'}}
+  const fin=st.filter(x=>x.tot&&x.done>=x.tot);
+  if(tot&&st.length&&fin.length===st.length)return {k:'Tout le monde a fini',w:`Ouvre l’étape ${L+1}`,y:`La correction de l’étape ${L} s’affichera chez eux.`,...open1(L+1),b:`Ouvrir l’étape ${L+1}`};
+  if(left<0)return {k:'Temps écoulé',w:`Ouvre l’étape ${L+1}`,y:`${fin.length} groupe${fin.length>1?'s ont':' a'} fini sur ${st.length}. Les réponses en cours restent enregistrées.`,...open1(L+1),b:`Ouvrir l’étape ${L+1}`};
+  if(left<150&&!MSENT.has('2min'+L))return {k:'Bientôt la fin',w:'Préviens : plus que 2 minutes',y:`${fin.length} groupe${fin.length>1?'s ont':' a'} fini sur ${st.length}.`,b:'Envoyer « Plus que 2 minutes »',f:()=>{MSENT.add('2min'+L);sendMsg('Plus que 2 minutes')}};
+  return {k:'Tout avance',w:'Laisse travailler',y:`${fin.length} groupe${fin.length>1?'s ont':' a'} fini sur ${st.length} · ${Math.max(0,Math.round(left/60))} min restantes. Circule entre les tables.`,b:null,nx:`Ensuite : ouvrir l’étape ${L+1}.`}}
+function sendHint(h){HSENT.add(h);sendMsg('Indice : '+h)}
+function drawCockpit(){if(!STEPS.length)return;if(VIEW===null)VIEW=step;const V=VIEW,L=step,el=elapsed(),left=stepDur(L)-el;
+  $('frise').innerHTML=STEPS.map((x,i)=>`<button type="button" class="fs${i<L?' done':''}${i===L?' live':''}${i===V?' view':''}" data-v="${i}" aria-current="${i===V?'step':'false'}"><b>${i} · ${esc(x.title)}</b><span>${hm(TIMES[i])}</span></button>`).join('');
+  const ban=$('ban');if(V!==L){ban.hidden=false;ban.innerHTML=`<span>Tu consultes l’étape <b>${V}</b> : rien ne change pour les étudiants. Eux sont à l’étape <b>${L}</b>.</span><button class="btn sec" type="button" id="backLive">Revenir au direct <kbd>Échap</kbd></button>`}else ban.hidden=true;
+  const sx=STEPS[V],nt=NOTES[V]||{},tc=(TEACH.steps||[])[V]||{};
+  const late=Math.round(nowMin()-tmin(TIMES[L+1]));
+  const kick=V===L?`<p class="kick">EN DIRECT · étape ${L} · ${openedAt?(left>=0?fmt(left)+' restantes':'+'+fmt(left)+' de dépassement'):'pas encore chronométrée'}${late>0&&late<90?` · ${late} min de retard sur l’horaire`:''}</p>`:`<p class="kick cons">CONSULTATION · étape ${V} · ${V<L?'déjà passée':'pas encore ouverte aux étudiants'}</p>`;
+  let pills='';
+  if(V<=L&&V>=1){pills=`<div class="pills">${[1,2,3,4].map(g=>{const x=gStat(g,V);const has=x.mem>0||x.at;let cls='go',t;
+    if(!has){cls='off';t='personne'}else if(x.tot&&x.done>=x.tot){cls='ok';t=V<L?`${x.ok}/${stLines(V).length} justes`:`a fini · ${x.done}/${x.tot}`}else if(x.done===0&&V===L&&el>240){cls='ko';t=`bloqué · 0/${x.tot}`}else t=`${V<L?'incomplet':'en cours'} · ${x.done}/${x.tot}`;
+    return `<div class="pl ${cls}"><b>Groupe ${g}</b><span>${t}</span></div>`}).join('')}</div>`}
+  else if(V===0){pills=`<div class="pills">${[1,2,3,4].map(g=>{const n=memCount(g);return `<div class="pl ${n?'ok':'off'}"><b>Groupe ${g}</b><span>${n?n+' élève'+(n>1?'s':''):'personne'}</span></div>`}).join('')}</div>`}
+  $('ckMain').innerHTML=`${kick}<h2 class="big">${esc(sx.title)}</h2><p class="when">${hm(TIMES[V])} → ${hm(TIMES[V+1])}${tc.voient?' · '+esc(tc.voient):''}</p>${pills}
+  <div class="say"><div><h3>À dire</h3><p class="q">${/^«/.test(nt.dire||'')?esc(nt.dire):'« '+esc(nt.dire||'')+' »'}</p></div>
+  <div><h3>À faire</h3><p>${esc(nt.faire||'')}</p></div>
+  ${tc.consigne?`<details><summary style="cursor:pointer;color:var(--teal);font-size:14px">Consigne complète à lire aux étudiants</summary><p style="margin-top:6px">${esc(tc.consigne)}</p></details>`:''}
+  ${nt.piege?`<div class="pg"><h3>Le piège</h3><p>${esc(nt.piege)}</p></div>`:''}
+  ${tc.transition?`<div><h3>Pour passer à la suite</h3><p>${esc(tc.transition)}</p></div>`:''}</div>`;
+  SUG=suggest();const g=SUG;$('sug').innerHTML=`<p class="k">ACTION SUGGÉRÉE${V!==L?` (EN DIRECT, ÉTAPE ${L})`:''} · ${esc(g.k)}</p><p class="w">${esc(g.w)}</p><p class="y">${esc(g.y||'')}</p>${g.b?`<button class="btn" type="button" id="sugGo">${esc(g.b)} <kbd>Entrée</kbd></button>`:''}${g.nx?`<p class="nx">${esc(g.nx)}</p>`:''}`;
+  let lv='';
+  if(V>L)lv=`<button class="btn sec" type="button" data-open="${V}">${V===L+1?'Ouvrir cette étape pour les étudiants':`Ouvrir jusqu’à l’étape ${V} pour les étudiants`}</button>`;
+  else if(L<6)lv=`<button class="btn sec" type="button" data-open="${L+1}">Ouvrir l’étape ${L+1} pour les étudiants</button>`;
+  if(V<L)lv+=`<button class="btn ghost" type="button" data-back="${V}">Ramener les étudiants à l’étape ${V}</button>`;
+  $('live2').innerHTML=lv||'<p style="margin:0;color:var(--muted)">Toutes les étapes sont ouvertes.</p>';
+  $('ckCode').innerHTML=L<6?`Code de secours de l’étape ${L+1} (groupe hors connexion) : <b>${esc(CODES[L+1])}</b>`:'';
+  const ls=stLines(V);$('ckCor').innerHTML=ls.length?ls.map(l=>cgHTML(l,V<=L)).join(''):`<p style="font-size:14px;color:var(--muted)">${V===5?'Conclusion attendue : la reconnaissance est nécessaire mais ne décide pas pour chaque victime ; il faut le contrat, le bien, la cause, les exclusions, l’expertise, la franchise.':'Pas de poste à corriger à cette étape.'}</p>`;
+}
+function view(n){VIEW=Math.max(0,Math.min(6,n));drawCockpit()}
+function setMode(m){MODE.v=m;$('cockpit').hidden=m!=='ck';$('details').hidden=m==='ck';$('vCock').setAttribute('aria-pressed',m==='ck');$('vDet').setAttribute('aria-pressed',m!=='ck');if(m==='ck')drawCockpit();try{localStorage.setItem('rivazur-prof-mode',m)}catch(e){}}
+$('vCock').addEventListener('click',()=>setMode('ck'));$('vDet').addEventListener('click',()=>setMode('det'));
+$('frise').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(+b.dataset.v)});
+$('ban').addEventListener('click',e=>{if(e.target.closest('#backLive'))view(step)});
+$('sug').addEventListener('click',e=>{if(e.target.closest('#sugGo')&&SUG&&SUG.f)SUG.f()});
+function twoClick(b,label,fn){if(b.dataset.c!=='1'){b.dataset.c='1';const t=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected&&b.dataset.c==='1'){b.dataset.c='';b.textContent=t}},4000);return}b.dataset.c='';fn()}
+$('live2').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=+o.dataset.open;if(n>step+1)twoClick(o,`Confirmer : ouvrir ${n-step} étapes d’un coup`,()=>setStep(n));else setStep(n);return}
+  const bk=e.target.closest('[data-back]');if(bk)twoClick(bk,'Confirmer : les étudiants reculent',()=>setStep(+bk.dataset.back))});
+$('ckCor').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(b)sendHint(b.dataset.hint)});
+function drawAll(){if(!STEPS.length)return;if(MODE.v==='ck')drawCockpit();drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
 
 function cgHTML(l,withSend){const c=CORR[l.id],t=TEACH.lines[l.id]||{};
   return `<div class="cgl"><b>${esc(l.label)}</b> · <span class="vchip ${c.v}">${VS[c.v]}</span><p class="r">${esc(KEYS[c.k])}</p><p>${c.t}</p>${t.attendu?`<p><b style="color:var(--teal);font-size:12px">À vérifier attendu</b> ${esc(t.attendu)}</p>`:''}${c.ref?`<p>${esc(c.ref)}</p>`:''}${withSend&&t.hints?`<div class="hint2">${t.hints.map((h,i)=>`<button type="button" data-hint="${esc(h)}" title="Envoyer cet indice aux quatre groupes">Indice ${i+1} → envoyer : ${esc(h)}</button>`).join('')}</div>`:''}</div>`}
@@ -463,7 +588,7 @@ function drawDer(){const st=TEACH.steps||[];
 <div><h4>À faire</h4><p>${esc(n.faire||'')}</p><h4 style="margin-top:10px">Pour la mise en commun</h4><p>${esc(n.dire||'')}</p></div>
 <div class="pg"><h4 style="color:#FFB199">Le piège</h4><p>${esc(n.piege||'')}</p><h4 style="margin-top:10px">Transition</h4><p>${esc(t.transition||'')}</p></div></div>
 ${ls.length?`<table class="ctab"><thead><tr><th>Poste</th><th>Réponse attendue</th><th>Justification et référence</th><th>Indices gradués</th></tr></thead><tbody>${ls.map(l=>{const c=CORR[l.id],tl=TEACH.lines[l.id]||{};return `<tr><td>${esc(l.label)}</td><td><span class="vchip ${c.v}">${VS[c.v]}</span><br>${esc(KEYS[c.k])}${tl.attendu?`<br><span style="color:var(--muted);font-size:13px">À vérifier : ${esc(tl.attendu)}</span>`:''}</td><td>${c.t}${c.ref?`<br><span style="color:var(--muted);font-size:13px">${esc(c.ref)}</span>`:''}</td><td>${(tl.hints||[]).map((h,k)=>`<p style="margin:0 0 6px;font-size:13px"><b>${k+1}.</b> ${esc(h)}</p>`).join('')}</td></tr>`}).join('')}</tbody></table>`:''}</div>`}).join('');}
-$('cg').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(b)sendMsg('Indice : '+b.dataset.hint)});
+$('cg').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(b)sendHint(b.dataset.hint)});
 $('der').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(!b)return;document.querySelector('.tabs [data-t="ape"]').click();pv.step=+b.dataset.see;pv.follow=false;pvDraw();pvSend()});
 
 // ---- aperçu étudiant ----
@@ -488,7 +613,7 @@ $('pvReplay').addEventListener('click',()=>{if(pv.step===0)return;const m=pvPayl
 $('pvBig').addEventListener('click',()=>{pv.win=window.open('index.html?apercu=1','rivazur-apercu');if(!pv.win)$('msg').textContent='Le navigateur a bloqué la nouvelle fenêtre.'});
 
 // ---- projection ----
-function openProj(kind,id){proj={kind,id:id||null,rev:false,cor:false};if(kind==='line'&&!proj.id){const ls=LINES.filter(l=>l.step===step);proj.id=(PIEGE[step]||[])[0]||(ls[0]&&ls[0].id)||LINES[0].id}$('proj').hidden=false;drawProj();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+function openProj(kind,id){proj={kind,id:id||null,rev:false,cor:false};if(id)PJD.add(id);if(kind==='line'&&!proj.id){const ls=LINES.filter(l=>l.step===step);proj.id=(PIEGE[step]||[])[0]||(ls[0]&&ls[0].id)||LINES[0].id}$('proj').hidden=false;drawProj();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 function closeProj(){proj=null;$('proj').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
 function drawProj(){
   const P=$('proj');
@@ -506,7 +631,8 @@ function projMove(d){const avail=LINES.filter(l=>step>=l.step);let i=avail.findI
 $('proj').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='close')closeProj();if(x==='rev'){proj.rev=!proj.rev;drawProj()}if(x==='cor'){proj.cor=!proj.cor;if(proj.cor)proj.rev=true;drawProj()}if(x==='up')projMove(-1);if(x==='down')projMove(1)});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if($('app').hidden)return;
   if(proj){if(e.key==='Escape')closeProj();else if(e.key===' '&&proj.kind==='line'){e.preventDefault();proj.rev=!proj.rev;drawProj()}else if((e.key==='c'||e.key==='C')&&proj.kind==='line'){proj.cor=!proj.cor;if(proj.cor)proj.rev=true;drawProj()}else if(e.key==='ArrowDown'&&proj.kind==='line')projMove(1);else if(e.key==='ArrowUp'&&proj.kind==='line')projMove(-1);return}
-  if(e.key==='ArrowRight'&&step<6)setStep(step+1);else if(e.key==='ArrowLeft'&&step>0)setStep(step-1);else if(e.key==='p'||e.key==='P')openProj('line')});
+  if(e.key==='ArrowRight'){if(MODE.v!=='ck')setMode('ck');view((VIEW===null?step:VIEW)+1)}else if(e.key==='ArrowLeft'){if(MODE.v!=='ck')setMode('ck');view((VIEW===null?step:VIEW)-1)}
+  else if(e.key==='Escape'){view(step)}else if(e.key==='Enter'&&MODE.v==='ck'&&!e.target.closest('button,a,summary')){if(SUG&&SUG.f){e.preventDefault();SUG.f()}}else if(e.key==='p'||e.key==='P')openProj('line')});
 $('projBtn').addEventListener('click',()=>openProj('line'));
 $('projLine').addEventListener('click',()=>openProj('line',(PIEGE[step]||[])[0]));
 $('projConcl').addEventListener('click',()=>openProj('concl'));
@@ -517,10 +643,13 @@ async function setStep(n){
   try{await ST.setState({step:n,codes,openedAt:Date.now()});$('msg').textContent=''}catch(e){$('msg').textContent='Écriture refusée : vérifie les règles Firebase.'}
 }
 $('next').addEventListener('click',()=>{if(step<6)setStep(step+1)});
-$('prev').addEventListener('click',()=>{if(step>0)setStep(step-1)});
+$('prev').addEventListener('click',e=>{if(step>0)twoClick(e.currentTarget,'Confirmer : les étudiants reculent',()=>setStep(step-1))});
 let lastState={};
 async function sendMsg(t){t=String(t||'').trim().slice(0,220);if(!t)return;const codes={};for(let i=1;i<=step;i++)codes[i]=CODES[i];
-  try{await ST.setState({step,codes,openedAt:lastState.openedAt||Date.now(),msg:{t,id:Date.now()}});$('sent').textContent='Envoyé à '+hhmm(new Date())+' : « '+t+' »'}catch(e){$('sent').textContent='Envoi refusé.'}}
+  try{await ST.setState({step,codes,openedAt:lastState.openedAt||Date.now(),msg:{t,id:Date.now()}});$('sent').textContent=$('sent2').textContent='Envoyé à '+hhmm(new Date())+' : « '+t+' »'}catch(e){$('sent').textContent='Envoi refusé.'}}
+$('chips2').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
+$('chips2').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)sendMsg(b.textContent)});
+$('mform2').addEventListener('submit',e=>{e.preventDefault();sendMsg($('mtext2').value);$('mtext2').value=''});
 $('chips').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)sendMsg(b.textContent)});
 $('mform').addEventListener('submit',e=>{e.preventDefault();sendMsg($('mtext').value);$('mtext').value=''});
@@ -555,12 +684,13 @@ async function start(){
   $('mode').textContent=ST.live?`Séance 4 · Projet B · session « ${ST.session} » · en direct`:'Séance 4 · Projet B · MODE DÉMO (onglets de ce navigateur)';
   $('sessinfo').textContent=ST.live?`Session « ${ST.session} », base Firebase en direct.`:'Mode démo : config.js n’est pas rempli.';
   let codes=null;try{codes=await ST.codes()}catch(e){}
-  if(!codes||!prepare(codes)){$('ctitle').textContent=ST.live?'Accès refusé ou codes introuvables':'Codes introuvables';$('notes').innerHTML='<p>Importe import-codes.json dans Firebase (voir LISEZMOI).</p>';return}
-  ST.onState(st=>{const n=(st&&st.step)||0;openedAt=(st&&(st.openedAt||st.at))||null;step=n;lastState=st||{};drawAll()},()=>{$('msg').textContent='Lecture refusée : vérifie les règles Firebase.'});
+  if(!codes||!prepare(codes)){$('ctitle').textContent=ST.live?'Accès refusé ou codes introuvables':'Codes introuvables';$('ckMain').innerHTML='<h2 class="big">'+(ST.live?'Accès refusé ou codes introuvables':'Codes introuvables')+'</h2><p>Vérifie que tu es connecté avec le compte enseignant.</p>';$('notes').innerHTML='<p>Importe import-codes.json dans Firebase (voir LISEZMOI).</p>';return}
+  ST.onState(st=>{const n=(st&&st.step)||0;openedAt=(st&&(st.openedAt||st.at))||null;if(VIEW===null||VIEW===step)VIEW=n;step=n;lastState=st||{};drawAll()},()=>{$('msg').textContent='Lecture refusée : vérifie les règles Firebase.'});
   ST.onGroups(g=>{groups=g||{};drawAll();drawRoster()});
   ST.onMembres(m=>{MEMB=m||{};drawAll();drawRoster()},()=>{});
   ST.onEleves(e=>{ELEVES=e||{};drawAll();drawRoster()},()=>{});
   ST.getClassCode().then(showCC,()=>showCC(null));
+  let m='ck';try{m=localStorage.getItem('rivazur-prof-mode')||'ck'}catch(e){}setMode(m);
   drawAll();setInterval(tick,1000);tick();
 }
 (async()=>{
