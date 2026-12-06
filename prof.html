@@ -62,12 +62,17 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 <div class="t"><p id="mode">Séance 4 · Projet B</p><h1>Pilotage Rivazur</h1></div>
 <span class="livepill"><span class="d"></span><span id="online">0 groupe connecté</span></span>
 <span class="clock" id="clock">--:--</span>
+<div class="ctl" id="ctl"></div>
 <div class="vt" role="group" aria-label="Affichage"><button type="button" id="vCock" aria-pressed="true">Cockpit</button><button type="button" id="vDet" aria-pressed="false">Détails</button></div>
 <button class="btn sec" type="button" id="projBtn">Projeter <kbd>P</kbd></button>
 <button class="btn ghost" type="button" id="out">Se déconnecter</button>
 </div></header>
 
 <style>
+.ctl{display:flex;align-items:center;gap:8px}.ctl .st{font-size:12px;font-weight:700;letter-spacing:.06em;padding:6px 12px;border-radius:14px}
+.st.attente{background:#33377A;color:#B8BBED}.st.direct{background:rgba(101,213,197,.2);color:#65D5C5}.st.pause{background:rgba(245,196,81,.2);color:#F5C451;animation:blink 1.4s infinite}.st.fin{background:rgba(255,97,54,.2);color:#FF8A66}
+@keyframes blink{50%{opacity:.55}}
+.ctl .btn{min-height:40px;padding:6px 16px;font-size:14px}
 .vt{display:flex;background:var(--card);border-radius:20px;padding:3px}.vt button{border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:17px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}.vt button[aria-pressed=true]{background:var(--or);color:#101828}
 .ck{max-width:1500px;margin:0 auto;padding:18px 24px 60px;display:grid;gap:16px}
 .frise{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -75,7 +80,7 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .fs b{display:block;font-size:15px;color:inherit}.fs span{font-size:12px}
 .fs.done{color:#B8BBED}.fs.done::after{content:"✓";position:absolute;right:10px;top:8px;color:var(--teal)}
 .fs.live{background:var(--or);color:#101828}.fs.live span{color:#101828}
-.fs.live::before{content:"EN DIRECT";position:absolute;top:-10px;left:10px;background:#fff;color:#B43A15;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:8px}
+.fs.live::before{content:attr(data-b);position:absolute;top:-10px;left:10px;background:#fff;color:#B43A15;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:8px}
 .fs.view{border-color:#fff}
 .fs:hover{border-color:var(--line)}
 .ban{display:flex;align-items:center;gap:14px;background:#33377A;border:1px dashed #8E93E8;border-radius:16px;padding:12px 18px;font-size:15px}
@@ -448,7 +453,7 @@ function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
 function stream(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return(t^(t>>>14))>>>0}}
 function dec(b64,code){try{const bin=atob(b64);const r=stream(fnv(norm(code)+'|rivazur'));const out=new Uint8Array(bin.length);let w=0;for(let i=0;i<bin.length;i++){if(i%4===0)w=r();out[i]=bin.charCodeAt(i)^((w>>>((i%4)*8))&255)}const o=JSON.parse(new TextDecoder().decode(out));return o&&o.ok===1?o:null}catch(e){return null}}
 const $ = id => document.getElementById(id);
-let ST=null,CODES=null,STEPS=[],LINES=[],CORR={},NOTES=[],TEACH={steps:[],lines:{}},step=0,openedAt=null,groups={},prevVotes={},proj=null;
+let ST=null,CODES=null,STEPS=[],LINES=[],CORR={},NOTES=[],TEACH={steps:[],lines:{}},step=0,openedAt=null,ETAT='attente',PAUSED=null,PACC=0,groups={},prevVotes={},proj=null;
 
 function prepare(codes){
   CODES=codes;STEPS=[{n:0,title:'La mission',lines:[]}];CORR={};
@@ -464,13 +469,13 @@ function tick(){
   const now=new Date();$('clock').textContent=hhmm(now);
   if(!STEPS.length)return;
   const dur=(tmin(TIMES[step+1])-tmin(TIMES[step]))*60;
-  const el=openedAt?(Date.now()-openedAt)/1000:0;const left=dur-el;
+  const el=elapsed();const left=dur-el;
   $('rt').textContent=openedAt?(left>=0?fmt(left):'+'+fmt(left)):fmt(dur);
   $('rt').classList.toggle('late',openedAt&&left<0);
   $('rs').textContent=openedAt?(left>=0?'restantes sur '+Math.round(dur/60)+' min prévues':'de dépassement'):'durée prévue';
   const frac=openedAt?Math.min(1,Math.max(0,el/dur)):0;
   const arc=$('arc');arc.style.strokeDashoffset=String(238.8*(1-frac));arc.style.stroke=left<0?'#FF8A66':(left<120?'#F5C451':'#65D5C5');
-  renderGroups();if(MODE.v==='ck'&&Date.now()%5000<1000)drawCockpit();
+  renderGroups();if(ETAT==='pause')drawCtl();if(MODE.v==='ck'&&Date.now()%5000<1000)drawCockpit();
 }
 function online(){let n=0;for(const g of [1,2,3,4]){const d=groups[g];if(d&&d.at&&Date.now()-d.at<180000)n++}return n}
 let MEMB={},ELEVES={};
@@ -518,11 +523,14 @@ function stLines(n){return LINES.filter(l=>l.step===n)}
 function gStat(g,n){const d=groups[g]||{};const a=d.a||{};const ls=stLines(n);const tot=ls.length+(n===5?1:0);
   const done=ls.filter(l=>a[l.id]&&a[l.id].v).length+(n===5&&d.concl&&d.concl.trim().length>20?1:0);
   const ok=ls.filter(l=>a[l.id]&&a[l.id].v===(CORR[l.id]||{}).v).length;return {tot,done,ok,mem:memCount(g),at:d.at}}
-function elapsed(){return openedAt?(Date.now()-openedAt)/1000:0}
+function elapsed(){if(!openedAt)return 0;const end=PAUSED||Date.now();return Math.max(0,(end-openedAt-PACC)/1000)}
 function stepDur(n){return (tmin(TIMES[n+1])-tmin(TIMES[n]))*60}
 function present(){return [1,2,3,4].filter(g=>memCount(g)>0||(groups[g]&&groups[g].at))}
 function worstLine(n){let best=null,bw=-1;for(const l of stLines(n)){let w=0,ans=0;for(const g of [1,2,3,4]){const x=((groups[g]||{}).a||{})[l.id];if(x&&x.v){ans++;if(x.v!==CORR[l.id].v)w++}}if(ans&&w>bw){bw=w;best=l}}return best?{l:best,w:bw}:null}
 function suggest(){const L=step,el=elapsed(),left=stepDur(L)-el,pres=present();
+  if(ETAT==='attente')return {k:'Avant de commencer',w:'Démarre la séance quand tu es prêt',y:`${pres.length} groupe${pres.length>1?'s':''} sur 4 connecté${pres.length>1?'s':''}. Tant que tu n’as pas démarré, les étudiants voient un écran d’attente.`,b:'Démarrer la séance',f:()=>runCtl('start')};
+  if(ETAT==='pause')return {k:'Pause',w:'La séance est en pause',y:'Le chrono est figé ; les étudiants voient « Pause ».',b:'Reprendre',f:()=>runCtl('resume')};
+  if(ETAT==='fin')return {k:'Séance terminée',w:'Récupère les grilles',y:'Les étudiants voient « Séance terminée ».',b:'Télécharger les grilles (CSV)',f:()=>$('csv').click()};
   const open1=n=>({w:`Ouvrir l’étape ${n} pour les étudiants`,b:`Ouvrir l’étape ${n}`,f:()=>setStep(n)});
   if(L>=6)return {k:'Séance terminée',w:'Récupère les grilles et les conclusions',y:'Toutes les étapes sont ouvertes.',b:'Télécharger les grilles (CSV)',f:()=>$('csv').click()};
   if(L>=1&&stLines(L-1).length&&el<360){const wl=worstLine(L-1);if(wl&&!PJD.has(wl.l.id))return {k:'Mise en commun',w:`Projette « ${wl.l.label} »`,y:wl.w?`${wl.w} groupe${wl.w>1?'s se sont trompés':' s’est trompé'} sur ce poste de l’étape ${L-1}.`:`Tous les groupes ont juste : projette-le vite pour valider.`,b:'Projeter ce poste',f:()=>openProj('line',wl.l.id),nx:`Ensuite : laisse travailler sur l’étape ${L}.`}}
@@ -540,11 +548,12 @@ function suggest(){const L=step,el=elapsed(),left=stepDur(L)-el,pres=present();
   return {k:'Tout avance',w:'Laisse travailler',y:`${fin.length} groupe${fin.length>1?'s ont':' a'} fini sur ${st.length} · ${Math.max(0,Math.round(left/60))} min restantes. Circule entre les tables.`,b:null,nx:`Ensuite : ouvrir l’étape ${L+1}.`}}
 function sendHint(h){HSENT.add(h);sendMsg('Indice : '+h)}
 function drawCockpit(){if(!STEPS.length)return;if(VIEW===null)VIEW=step;const V=VIEW,L=step,el=elapsed(),left=stepDur(L)-el;
-  $('frise').innerHTML=STEPS.map((x,i)=>`<button type="button" class="fs${i<L?' done':''}${i===L?' live':''}${i===V?' view':''}" data-v="${i}" aria-current="${i===V?'step':'false'}"><b>${i} · ${esc(x.title)}</b><span>${hm(TIMES[i])}</span></button>`).join('');
+  $('frise').innerHTML=STEPS.map((x,i)=>`<button type="button" class="fs${i<L?' done':''}${i===L?' live':''}${i===V?' view':''}" data-v="${i}" data-b="${({attente:'EN ATTENTE',pause:'EN PAUSE',fin:'TERMINÉE'})[ETAT]||'EN DIRECT'}" aria-current="${i===V?'step':'false'}"><b>${i} · ${esc(x.title)}</b><span>${hm(TIMES[i])}</span></button>`).join('');
   const ban=$('ban');if(V!==L){ban.hidden=false;ban.innerHTML=`<span>Tu consultes l’étape <b>${V}</b> : rien ne change pour les étudiants. Eux sont à l’étape <b>${L}</b>.</span><button class="btn sec" type="button" id="backLive">Revenir au direct <kbd>Échap</kbd></button>`}else ban.hidden=true;
   const sx=STEPS[V],nt=NOTES[V]||{},tc=(TEACH.steps||[])[V]||{};
   const late=Math.round(nowMin()-tmin(TIMES[L+1]));
-  const kick=V===L?`<p class="kick">EN DIRECT · étape ${L} · ${openedAt?(left>=0?fmt(left)+' restantes':'+'+fmt(left)+' de dépassement'):'pas encore chronométrée'}${late>0&&late<90?` · ${late} min de retard sur l’horaire`:''}</p>`:`<p class="kick cons">CONSULTATION · étape ${V} · ${V<L?'déjà passée':'pas encore ouverte aux étudiants'}</p>`;
+  const ek={attente:'EN ATTENTE · la séance n’a pas démarré',pause:'EN PAUSE · chrono figé',fin:'SÉANCE TERMINÉE'}[ETAT];
+  const kick=V===L&&ek?`<p class="kick" style="color:#F5C451">${ek} · étape ${L}${openedAt?' · '+fmt(Math.max(0,left))+' restantes':''}</p>`:V===L?`<p class="kick">EN DIRECT · étape ${L} · ${openedAt?(left>=0?fmt(left)+' restantes':'+'+fmt(left)+' de dépassement'):'pas encore chronométrée'}${late>0&&late<90?` · ${late} min de retard sur l’horaire`:''}</p>`:`<p class="kick cons">CONSULTATION · étape ${V} · ${V<L?'déjà passée':'pas encore ouverte aux étudiants'}</p>`;
   let pills='';
   if(V<=L&&V>=1){pills=`<div class="pills">${[1,2,3,4].map(g=>{const x=gStat(g,V);const has=x.mem>0||x.at;let cls='go',t;
     if(!has){cls='off';t='personne'}else if(x.tot&&x.done>=x.tot){cls='ok';t=V<L?`${x.ok}/${stLines(V).length} justes`:`a fini · ${x.done}/${x.tot}`}else if(x.done===0&&V===L&&el>240){cls='ko';t=`bloqué · 0/${x.tot}`}else t=`${V<L?'incomplet':'en cours'} · ${x.done}/${x.tot}`;
@@ -575,7 +584,14 @@ function twoClick(b,label,fn){if(b.dataset.c!=='1'){b.dataset.c='1';const t=b.te
 $('live2').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const n=+o.dataset.open;if(n>step+1)twoClick(o,`Confirmer : ouvrir ${n-step} étapes d’un coup`,()=>setStep(n));else setStep(n);return}
   const bk=e.target.closest('[data-back]');if(bk)twoClick(bk,'Confirmer : les étudiants reculent',()=>setStep(+bk.dataset.back))});
 $('ckCor').addEventListener('click',e=>{const b=e.target.closest('[data-hint]');if(b)sendHint(b.dataset.hint)});
-function drawAll(){if(!STEPS.length)return;if(MODE.v==='ck')drawCockpit();drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
+function drawCtl(){const L={attente:'EN ATTENTE',direct:'EN DIRECT',pause:'EN PAUSE',fin:'TERMINÉE'}[ETAT]||ETAT;let b='';
+  if(ETAT==='attente')b=`<button class="btn" type="button" data-ctl="start">▶ Démarrer la séance</button>`;
+  else if(ETAT==='direct')b=`<button class="btn sec" type="button" data-ctl="pause">❚❚ Pause</button><button class="btn ghost" type="button" data-ctl="stop">■ Terminer</button>`;
+  else if(ETAT==='pause')b=`<button class="btn" type="button" data-ctl="resume">▶ Reprendre</button><button class="btn ghost" type="button" data-ctl="stop">■ Terminer</button>`;
+  else b=`<button class="btn sec" type="button" data-ctl="resume">Rouvrir la séance</button>`;
+  $('ctl').innerHTML=`<span class="st ${ETAT}">${L}${ETAT==='pause'&&PAUSED?' · '+fmt((Date.now()-PAUSED)/1000):''}</span>${b}`}
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;const a=b.dataset.ctl;if(a==='stop')twoClick(b,'Confirmer : terminer',()=>runCtl('stop'));else runCtl(a)});
+function drawAll(){drawCtl();if(!STEPS.length)return;if(MODE.v==='ck')drawCockpit();drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
 
 function cgHTML(l,withSend){const c=CORR[l.id],t=TEACH.lines[l.id]||{};
   return `<div class="cgl"><b>${esc(l.label)}</b> · <span class="vchip ${c.v}">${VS[c.v]}</span><p class="r">${esc(KEYS[c.k])}</p><p>${c.t}</p>${t.attendu?`<p><b style="color:var(--teal);font-size:12px">À vérifier attendu</b> ${esc(t.attendu)}</p>`:''}${c.ref?`<p>${esc(c.ref)}</p>`:''}${withSend&&t.hints?`<div class="hint2">${t.hints.map((h,i)=>`<button type="button" data-hint="${esc(h)}" title="Envoyer cet indice aux quatre groupes">Indice ${i+1} → envoyer : ${esc(h)}</button>`).join('')}</div>`:''}</div>`}
@@ -638,15 +654,24 @@ $('projLine').addEventListener('click',()=>openProj('line',(PIEGE[step]||[])[0])
 $('projConcl').addEventListener('click',()=>openProj('concl'));
 $('lines').addEventListener('click',e=>{const b=e.target.closest('[data-pj]');if(b)openProj('line',b.dataset.pj)});
 
+function baseState(){const o={...lastState};delete o.at;return o}
+async function putState(patch,okMsg){try{await ST.setState({...baseState(),...patch});if(okMsg)$('msg').textContent=okMsg;return true}catch(e){$('msg').textContent='Écriture refusée : vérifie les règles Firebase.';return false}}
+function codesTo(n){const c={};for(let i=1;i<=n;i++)c[i]=CODES[i];return c}
+async function runCtl(a){const now=Date.now();
+  if(a==='start')return putState({etat:'direct',step:step||0,codes:codesTo(step||0),openedAt:now,pausedAt:null,pacc:0});
+  if(a==='pause'&&ETAT==='direct')return putState({etat:'pause',pausedAt:now});
+  if(a==='resume'){if(PAUSED)return putState({etat:'direct',pausedAt:null,pacc:PACC+(now-PAUSED)});return putState({etat:'direct',openedAt:openedAt||now})}
+  if(a==='stop')return putState({etat:'fin',pausedAt:ETAT==='pause'?PAUSED:now});
+}
 async function setStep(n){
   const codes={};for(let i=1;i<=n;i++)codes[i]=CODES[i];
-  try{await ST.setState({step:n,codes,openedAt:Date.now()});$('msg').textContent=''}catch(e){$('msg').textContent='Écriture refusée : vérifie les règles Firebase.'}
+  try{await ST.setState({...baseState(),etat:'direct',step:n,codes,openedAt:Date.now(),pausedAt:null,pacc:0});$('msg').textContent=''}catch(e){$('msg').textContent='Écriture refusée : vérifie les règles Firebase.'}
 }
 $('next').addEventListener('click',()=>{if(step<6)setStep(step+1)});
 $('prev').addEventListener('click',e=>{if(step>0)twoClick(e.currentTarget,'Confirmer : les étudiants reculent',()=>setStep(step-1))});
 let lastState={};
 async function sendMsg(t){t=String(t||'').trim().slice(0,220);if(!t)return;const codes={};for(let i=1;i<=step;i++)codes[i]=CODES[i];
-  try{await ST.setState({step,codes,openedAt:lastState.openedAt||Date.now(),msg:{t,id:Date.now()}});$('sent').textContent=$('sent2').textContent='Envoyé à '+hhmm(new Date())+' : « '+t+' »'}catch(e){$('sent').textContent='Envoi refusé.'}}
+  try{await ST.setState({...baseState(),step,codes,msg:{t,id:Date.now()}});$('sent').textContent=$('sent2').textContent='Envoyé à '+hhmm(new Date())+' : « '+t+' »'}catch(e){$('sent').textContent='Envoi refusé.'}}
 $('chips2').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
 $('chips2').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)sendMsg(b.textContent)});
 $('mform2').addEventListener('submit',e=>{e.preventDefault();sendMsg($('mtext2').value);$('mtext2').value=''});
@@ -685,7 +710,7 @@ async function start(){
   $('sessinfo').textContent=ST.live?`Session « ${ST.session} », base Firebase en direct.`:'Mode démo : config.js n’est pas rempli.';
   let codes=null;try{codes=await ST.codes()}catch(e){}
   if(!codes||!prepare(codes)){$('ctitle').textContent=ST.live?'Accès refusé ou codes introuvables':'Codes introuvables';$('ckMain').innerHTML='<h2 class="big">'+(ST.live?'Accès refusé ou codes introuvables':'Codes introuvables')+'</h2><p>Vérifie que tu es connecté avec le compte enseignant.</p>';$('notes').innerHTML='<p>Importe import-codes.json dans Firebase (voir LISEZMOI).</p>';return}
-  ST.onState(st=>{const n=(st&&st.step)||0;openedAt=(st&&(st.openedAt||st.at))||null;if(VIEW===null||VIEW===step)VIEW=n;step=n;lastState=st||{};drawAll()},()=>{$('msg').textContent='Lecture refusée : vérifie les règles Firebase.'});
+  ST.onState(st=>{const n=(st&&st.step)||0;openedAt=(st&&st.openedAt)||null;ETAT=(st&&st.etat)||(openedAt?'direct':'attente');PAUSED=(st&&st.pausedAt)||null;PACC=(st&&st.pacc)||0;if(VIEW===null||VIEW===step)VIEW=n;step=n;lastState=st||{};drawAll()},()=>{$('msg').textContent='Lecture refusée : vérifie les règles Firebase.'});
   ST.onGroups(g=>{groups=g||{};drawAll();drawRoster()});
   ST.onMembres(m=>{MEMB=m||{};drawAll();drawRoster()},()=>{});
   ST.onEleves(e=>{ELEVES=e||{};drawAll();drawRoster()},()=>{});
