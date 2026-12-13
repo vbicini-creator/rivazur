@@ -1,0 +1,2435 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#113e39" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Rivazur · L’Atlas du Solan — Séance 5</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #153f39;
+  background: #f8fbf6;
+  font:
+    16px/1.48 'DM Sans',
+    Arial,
+    sans-serif;
+  --deep: #113e39;
+  --lime: #d8fa93;
+  --light: #eaf2e9;
+  --line: #cbdcd3;
+  --dim: #516b64;
+  --rust: #994121;
+}
+header,
+.row,
+button,
+.chip,
+.brand,
+nav,
+.flex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 74px;
+  padding: 0 2.4vw;
+  color: white;
+  background: var(--deep);
+  gap: 3vw;
+}
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  justify-content: center;
+  cursor: pointer;
+  background: transparent;
+  padding: 11px 15px;
+  font-weight: 650;
+  font-size: 15px;
+  transition:
+    background 0.16s,
+    box-shadow 0.16s;
+}
+button:disabled,
+fieldset:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1000px #778d8020;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus,
+select:focus,
+textarea:focus,
+summary:focus-visible {
+  outline: 3px solid #ca692b;
+  outline-offset: 2px;
+}
+svg {
+  flex-shrink: 0;
+}
+button svg {
+  pointer-events: none;
+}
+.brand,
+h1,
+h2,
+h3 {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+}
+.brand {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.brand svg,
+.online {
+  color: var(--lime);
+}
+.push {
+  margin-left: auto;
+}
+nav {
+  gap: 16px;
+  height: 100%;
+}
+nav button {
+  height: 100%;
+  padding: 0 5px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: #d4e5e0;
+}
+nav .current {
+  color: var(--lime);
+  border-color: currentColor;
+}
+#clock,
+.lime {
+  background: var(--lime);
+  color: #163d34;
+  font-weight: bold;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-variant-numeric: tabular-nums;
+}
+#clock:empty {
+  display: none;
+}
+.chip {
+  padding: 5px 10px;
+  background: var(--light);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.tag {
+  font:
+    14px/1.3 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #326459;
+}
+.small,
+small {
+  font-size: 14px;
+}
+.sub,
+small {
+  color: var(--dim);
+}
+.muted {
+  color: #d1e5de;
+}
+.row {
+  flex-wrap: wrap;
+}
+.between {
+  justify-content: space-between;
+}
+.nowrap {
+  flex-wrap: nowrap;
+}
+.primary {
+  background: #154c44;
+  color: white;
+}
+.line {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.link {
+  padding: 5px 0;
+  color: #12695d;
+  text-align: left;
+}
+.wide {
+  width: 100%;
+}
+.danger {
+  color: #90351a;
+}
+.big {
+  font-size: 18px;
+  padding: 15px 20px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(460px, 39%, 650px);
+  height: calc(100dvh - 74px);
+}
+#map {
+  position: relative;
+  overflow: hidden;
+  background: #e2ead5;
+  isolation: isolate;
+}
+#world,
+#pins {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+#world {
+  touch-action: none;
+  cursor: grab;
+}
+#world:active {
+  cursor: grabbing;
+}
+#pins {
+  pointer-events: none;
+}
+#pins button {
+  pointer-events: auto;
+}
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  overflow: visible;
+  border-radius: 50%;
+  background: #1b544a;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px #15282450;
+  font-size: 14px;
+}
+.marker span {
+  position: absolute;
+  bottom: calc(100% + 15px);
+  background: #103f3b;
+  padding: 7px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  display: none;
+  font-size: 15px;
+}
+.marker span:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 16px;
+  border-left: 2px solid #103f3b;
+}
+.marker:is(.selected, :focus, :hover) {
+  z-index: 3;
+  background: #a8421c;
+  box-shadow: 0 0 0 8px #c363372f;
+}
+.marker:is(.selected, :focus, :hover) span {
+  display: block;
+}
+.marker:hover {
+  z-index: 5 !important;
+}
+.float {
+  position: absolute;
+  box-shadow: 0 3px 14px #163e3424;
+  background: #fff;
+  border-radius: 12px;
+}
+.ctrl {
+  top: 22px;
+  right: 22px;
+  padding: 4px;
+}
+.ctrl button {
+  padding: 11px;
+}
+.layer {
+  left: 22px;
+  top: 22px;
+  max-width: calc(100% - 104px);
+}
+.info {
+  width: min(360px, 53%);
+  left: 22px;
+  bottom: 22px;
+  padding: 18px;
+}
+.info p {
+  font-size: 15px;
+  margin-top: 8px;
+}
+.info h3 {
+  font-size: 20px;
+}
+.legend {
+  bottom: 22px;
+  right: 22px;
+  padding: 12px 15px;
+  font-size: 13px;
+}
+.swatch {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+  background: #a5d9de;
+  border: 1px solid #378796;
+}
+.dash {
+  width: 23px;
+  border-top: 4px dashed #994121;
+}
+aside {
+  background: #fcfdf9;
+  padding: clamp(20px, 2.1vw, 36px);
+  position: relative;
+  box-shadow: -5px 0 16px #163e3414;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 2.85vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -1.6px;
+  margin: 10px 0 18px;
+}
+h2 {
+  font-size: 23px;
+  line-height: 1.22;
+  margin: 20px 0 13px;
+  letter-spacing: -0.6px;
+}
+h3 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+p + p {
+  margin-top: 12px;
+}
+hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+}
+.card,
+.paper,
+details {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--light);
+  margin: 13px 0;
+}
+.paper,
+details {
+  border: 1px solid var(--line);
+  background: white;
+}
+.paper p,
+.text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.doc {
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 12px 0;
+  border-radius: 0;
+  font-size: 16px;
+}
+.doc span {
+  flex: 1;
+}
+.doc + .doc {
+  border-top: 1px solid var(--line);
+}
+.card .doc:first-child {
+  padding-top: 0;
+}
+.card .doc:last-child {
+  padding-bottom: 0;
+}
+.card .doc + div {
+  margin-bottom: 10px;
+}
+.field,
+label {
+  display: block;
+  margin: 13px 0 6px;
+  font-weight: 650;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #b5cdc1;
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+  margin: 6px 0;
+  font-weight: 400;
+}
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--deep);
+}
+.option {
+  font-weight: 500;
+  cursor: pointer;
+  margin: 8px 0;
+}
+.option:has(:checked) {
+  background: var(--light);
+}
+.option input {
+  flex-shrink: 0;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+.alert {
+  background: #fff2d6;
+  color: #763915;
+  padding: 12px 15px;
+  border-radius: 9px;
+  margin: 14px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: 18px;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+}
+.rail {
+  overflow-y: auto;
+  position: absolute;
+  inset: 0;
+  background: #f4f7f0;
+  padding: 24px clamp(23px, 3vw, 60px);
+  scrollbar-width: thin;
+}
+.rail .paper {
+  margin: 13px 0;
+}
+.event {
+  border-left: 2px solid #659e87;
+  padding: 0 0 22px 18px;
+  margin-left: 10px;
+  position: relative;
+}
+.event:before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: #12695d;
+}
+.event .paper {
+  margin-bottom: 0;
+}
+.lead {
+  font-size: 18px;
+  color: #426059;
+}
+.sticky {
+  position: sticky;
+  bottom: -1px;
+  background: #fcfdf9;
+  padding: 10px 0;
+  z-index: 2;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.proj {
+  max-width: none;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  padding: 4vw;
+  border-radius: 0;
+  font-size: 21px;
+}
+.proj h2 {
+  font-size: 32px;
+}
+.proj h3 {
+  font-size: 24px;
+}
+dialog {
+  border: none;
+  color: inherit;
+  border-radius: 18px;
+  width: min(740px, 94%);
+  padding: 28px;
+  background: #fafcf8;
+  max-height: 92dvh;
+}
+dialog::backdrop {
+  background: #092d2b88;
+  backdrop-filter: blur(4px);
+}
+dialog .top {
+  position: sticky;
+  top: -28px;
+  background: #fafcf8;
+  padding: 12px 0;
+  z-index: 2;
+}
+dialog h2 {
+  margin: 0;
+}
+.close {
+  font-size: 26px;
+  line-height: 1;
+  padding: 8px;
+}
+#toast:not(:empty) {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: #143e39;
+  padding: 14px 19px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #1337;
+  z-index: 15;
+  max-width: 92vw;
+}
+.rise {
+  animation: rise 5s ease-in-out infinite alternate;
+}
+.arrows {
+  animation: appear 5s ease-in-out infinite alternate;
+}
+@keyframes rise {
+  from {
+    transform: translateY(50px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes appear {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+@media (max-width: 1180px) {
+  header {
+    gap: 16px;
+  }
+  nav {
+    gap: 8px;
+  }
+  .legend {
+    bottom: 14px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px;
+  }
+  .info {
+    bottom: 75px;
+    width: calc(100% - 24px);
+    left: 12px;
+    padding: 12px 16px;
+  }
+  .info p {
+    display: none;
+  }
+  header .detail {
+    display: none;
+  }
+}
+@media (max-width: 930px) {
+  main {
+    grid-template-columns: minmax(0, 1fr) 410px;
+  }
+  header {
+    gap: 9px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  header button,
+  nav button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  #clock {
+    padding: 8px;
+    font-size: 14px;
+  }
+  .legend {
+    font-size: 11px;
+  }
+  .layer {
+    font-size: 13px;
+    left: 12px;
+    top: 12px;
+  }
+  .ctrl {
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (max-width: 780px) {
+  body {
+    font-size: 16px;
+  }
+  header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    gap: 5px;
+    position: sticky;
+    top: 0;
+    z-index: 8;
+  }
+  nav {
+    order: 6;
+    width: 100%;
+    height: 34px;
+    overflow: auto;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  nav button {
+    white-space: nowrap;
+    padding: 0 2px;
+    font-size: 14px;
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand svg {
+    width: 24px;
+  }
+  header .push {
+    font-size: 13px;
+  }
+  main {
+    display: block;
+    height: auto;
+  }
+  #map {
+    height: clamp(310px, 46dvh, 520px);
+  }
+  #map:has(.rail) {
+    height: 65dvh;
+  }
+  #world {
+    touch-action: pan-y;
+  }
+  aside {
+    overflow: visible;
+    padding: 22px 18px 70px;
+  }
+  .marker {
+    width: 27px;
+    height: 27px;
+    border-width: 2px;
+  }
+  .marker span {
+    font-size: 12px;
+    bottom: calc(100% + 9px);
+  }
+  .marker span:after {
+    height: 10px;
+  }
+  .info {
+    display: none;
+  }
+  .legend {
+    bottom: 7px;
+    left: 7px;
+    right: auto;
+    padding: 6px 10px;
+  }
+  .ctrl button {
+    padding: 8px;
+  }
+  .layer {
+    padding: 9px 10px;
+  }
+  .sticky {
+    bottom: 0;
+  }
+  .rail {
+    padding: 18px 14px;
+  }
+  .tag {
+    font-size: 12px;
+  }
+  dialog {
+    padding: 18px;
+  }
+  dialog .top {
+    top: -18px;
+  }
+  #clock svg {
+    display: none;
+  }
+  .proj {
+    font-size: 17px;
+  }
+  .proj h2 {
+    font-size: 24px;
+  }
+  .card,
+  .paper,
+  details {
+    padding: 14px;
+  }
+  .small {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+}
+#clock:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#toast:not(:empty) {
+  max-width: 90vw;
+  width: max-content;
+}
+.sticky:empty {
+  display: none;
+}
+.sticky:has(small:empty):not(:has(button)) {
+  display: none;
+}
+.line small {
+  color: #3f665e;
+}
+.card .text {
+  font-size: 15px;
+}
+.info p {
+  line-height: 1.4;
+}
+.marker:disabled {
+  opacity: 1;
+}
+.option {
+  display: flex;
+}
+.row b {
+  overflow-wrap: anywhere;
+}
+#map:has(.rail) #controls,
+#map:has(.rail) #pins {
+  visibility: hidden;
+}
+.sticky {
+  position: static;
+  padding-bottom: 22px;
+}
+#panel:has(#work) .paper {
+  padding: 14px 16px;
+}
+.info {
+  max-height: 34%;
+  overflow: auto;
+}
+.info .link {
+  margin-top: 5px;
+}
+.rail h1 {
+  font-size: 32px;
+}
+.rail .card {
+  overflow-wrap: anywhere;
+}
+</style>
+  </head>
+  <body data-role="index">
+    <header></header>
+    <main>
+      <div id="map">
+        <div id="world"></div>
+        <div id="pins"></div>
+        <div id="controls"></div>
+        <div id="overlay"></div>
+      </div>
+      <aside id="panel" aria-label="Carnet de séance"><p>Ouverture de l’atlas…</p></aside>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status"></div>
+    <script src="../config.js"></script>
+    <script>
+const paths = {
+  wave: 'M2 7q3-4 7 0t7 0t6 0 M2 12q3-4 7 0t7 0t6 0 M2 17q3-4 7 0t7 0t6 0',
+  next: 'M4 12h16m-6-6 6 6-6 6',
+  down: 'm6 9 6 6 6-6',
+  left: 'm15 6-6 6 6 6',
+  right: 'm9 6 6 6-6 6',
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5M9 13h6m-6 4h6',
+  time: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+  map: 'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3z M9 3v15m6-12v15',
+  check: 'm4 12 5 5L20 6',
+  edit: 'M3 21l1-5L17 3l4 4L8 20zM14 6l4 4',
+  pause: 'M8 5v14m8-14v14',
+  screen: 'M2 4h20v13H2zM12 17v4m-5 0h10',
+  send: 'M2 11l20-9-9 20-3-8zM10 14 22 2',
+  zoom: 'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',
+  group: 'M15 21v-2a6 6 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4q6 3 0 7m2 3q4 1 4 7',
+  layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  plus: 'M5 12h14M12 5v14',
+  minus: 'M5 12h14',
+  pin: 'M12 22S4 14 4 10a8 8 0 1 1 16 0q0 4-8 12M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3',
+  flag: 'M5 22V3h8l2 2h6v10h-6l-2-2H5',
+}
+
+</script>
+    <script>
+const mapData = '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'
+'use strict'
+const $ = (id) => document.getElementById(id)
+const esc = (x) =>
+  String(x ?? '').replace(
+    /[<>"'&]/g,
+    (s) => ({ '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '&': '&amp;' })[s],
+  )
+const icon = (n, s = 19) =>
+  n
+    ? '<svg width="' +
+      s +
+      '" height="' +
+      s +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+      paths[n] +
+      '"/></svg>'
+    : ''
+const btn = (a, t, n = '', cl = '', title = '') =>
+  '<button type="button" class="' +
+  cl +
+  '" data-do="' +
+  esc(a) +
+  '" ' +
+  (title ? 'aria-label="' + esc(title) + '" title="' + esc(title) + '"' : '') +
+  '>' +
+  icon(n) +
+  t +
+  '</button>'
+const row = (s, c = 'between') => '<div class="row ' + c + '">' + s + '</div>'
+const para = (s) => '<p class="text">' + esc(s) + '</p>'
+const card = (s) => '<div class="card">' + s + '</div>'
+const paper = (s) => '<div class="paper">' + s + '</div>'
+const tag = (s) => '<div class="tag">' + esc(s) + '</div>'
+const parse = (t) => {
+  try {
+    return JSON.parse(t)
+  } catch {
+    return null
+  }
+}
+const data = (k, val) => {
+  try {
+    if (val === undefined) return parse(localStorage.getItem(k))
+    if (val === null) localStorage.removeItem(k)
+    else localStorage.setItem(k, JSON.stringify(val))
+  } catch {
+    return null
+  }
+}
+const prof = new URLSearchParams(location.search).has('prof'),
+  standalone = !!window.PRIVATE_REHEARSAL
+let testing = standalone,
+  pack = window.PRIVATE_REHEARSAL || [],
+  nav = 'atlas',
+  run = '',
+  uid = '',
+  g = '',
+  writer = '',
+  seat = {},
+  logs = {},
+  members = {},
+  requests = {},
+  presence = {},
+  writers = {},
+  board = {},
+  classSize = 3,
+  cache = {},
+  connected = false,
+  delta = 0,
+  oldGroup = '',
+  me = '',
+  available = [],
+  applied = '',
+  focusPin = '',
+  zoom = 1,
+  px = 0,
+  py = 0,
+  drag = null,
+  dirty = false,
+  delay,
+  notice,
+  preview = false,
+  db,
+  auth,
+  D,
+  U,
+  sub = [],
+  stageSub = [],
+  seq = 0
+const root = 'rivazurS5/',
+  rpath = () => root + 'runs/' + run + '/',
+  teacher = () => prof && !preview
+const path = (p) => D.ref(db, p)
+const get = async (p) => (await D.get(path(p))).val()
+const server = () => Date.now() + delta
+const put = (p, v) => D.set(path(p), v)
+const patch = (p, v) => D.update(path(p), v)
+const observe = (p, fn, arr = sub) =>
+  arr.push(
+    D.onValue(
+      path(p),
+      (s) => fn(s.val()),
+      () => {
+        if (!prof) toast('Accès suspendu. Vérifiez votre inscription ou reconnectez-vous.')
+      },
+    ),
+  )
+function clear(arr) {
+  while (arr.length) arr.pop()()
+}
+function toast(s) {
+  $('toast').textContent = s
+  clearTimeout(notice)
+  notice = setTimeout(() => ($('toast').textContent = ''), 4600)
+}
+function show(title, s, full = false) {
+  const m = $('modal')
+  m.className = full ? 'proj' : ''
+  m.innerHTML =
+    row('<h2>' + esc(title) + '</h2>' + btn('close', '×', '', 'close', 'Fermer'), 'between top nowrap') + s
+  if (!m.open) m.showModal()
+  m.scrollTop = 0
+}
+function closeModal() {
+  $('modal').close()
+  $('modal').innerHTML = ''
+}
+function err(e) {
+  console.warn(e.code || e.message)
+  let m = 'Opération refusée ou connexion interrompue. Vérifiez le compte et la séance.'
+  if ($('modal').open) $('modal').insertAdjacentHTML('beforeend', '<p class="alert">' + m + '</p>')
+  else toast(m)
+}
+const timeline = () =>
+  Object.keys(board.opened || {})
+    .map((k) => parse(board.opened[k]))
+    .filter(Boolean)
+const current = () => timeline().at(-1)
+const allDocs = () =>
+  timeline().flatMap((t, j) => t.docs.map((d, k) => ({ ...d, id: j + '-' + k, step: j + 1 })))
+const entries = (group = g) =>
+  Object.values(logs[group] || {})
+    .filter((e) => e && Array.isArray(parse(e.payload)))
+    .sort((a, b) => a.at - b.at)
+const latest = (group, n = board.step, sent = false) =>
+  entries(group)
+    .filter((e) => e.step === n && (!sent || e.sent))
+    .at(-1)
+const value = (e) => (e ? parse(e.payload) : [])
+const txt = (v) => (Array.isArray(v) ? v.join(' · ') : String(v ?? ''))
+const status = () => board.status
+const canEdit = () => !!g && writer === uid && status() === 'open' && (!preview || testing)
+const seats = () => Object.keys(seat)
+const groups = () => Array.from({ length: classSize }, (_, j) => String(j + 1))
+const shortName = (u) =>
+  members[u]
+    ? members[u].prenom + ' ' + (members[u].nom || '').slice(0, 1) + '.'
+    : 'Participant ' + u.slice(-4)
+const time = (v) =>
+  new Date(v).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const file = (name, body, type) => {
+  const a = document.createElement('a')
+  a.download = name
+  a.href = URL.createObjectURL(new Blob([body], { type }))
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000)
+}
+const clock = () => {
+  let el = $('clock')
+  if (!el) return
+  let s = ''
+  if (current()) {
+    let sec = Math.max(
+      0,
+      Math.ceil((board.started + current().min * 60000 - (board.pause || server())) / 1000),
+    )
+    s =
+      status() === 'closed'
+        ? 'Clôturée'
+        : (status() === 'paused' ? 'Pause · ' : '') +
+          String(Math.floor(sec / 60)).padStart(2, '0') +
+          ':' +
+          String(sec % 60).padStart(2, '0')
+  }
+  el.innerHTML = s ? icon('time') + s : ''
+}
+setInterval(() => {
+  clock()
+  if (teacher() && run && !testing && Date.now() % 10000 < 1000) updateGroups()
+}, 1000)
+const brand = '<div class="brand">' + icon('layers', 32) + 'Rivazur</div>'
+function header() {
+  let tabs = [
+    ['atlas', 'Atlas'],
+    ['time', 'Chronologie'],
+    ['docs', 'Pièces'],
+    ['notes', 'Nos pistes'],
+  ]
+  if (teacher())
+    tabs = [
+      ['atlas', 'Atlas'],
+      ['time', 'Chronologie'],
+      ['docs', 'Pièces'],
+      ['groups', 'Groupes'],
+      ['reports', 'Avis'],
+    ]
+  const session = current() || (teacher() && (run || pack.length))
+  document.querySelector('header').innerHTML =
+    brand +
+    (session
+      ? '<nav>' + tabs.map(([a, t]) => btn('nav:' + a, t, '', nav === a ? 'current' : '')).join('') + '</nav>'
+      : '<span class="detail muted">Droit des risques naturels · M2 Géographie</span>') +
+    '<span class="push small">' +
+    (uid
+      ? '<span class="detail ' +
+        (connected ? 'online' : '') +
+        '">' +
+        (testing ? 'Répétition' : connected ? 'En ligne' : 'Hors ligne') +
+        '　/　</span>' +
+        (preview ? 'Aperçu' : prof ? 'Professeur' : g ? 'Groupe ' + esc(g) : 'Étudiant')
+      : 'Séance 5') +
+    '</span><span id="clock"></span>' +
+    (uid ? btn('account', '', 'down', '', 'Menu de séance') : '')
+  clock()
+}
+const coords = {
+  A: [205, 251],
+  B: [565, 282],
+  C: [314, 301],
+  D: [111, 386],
+  E: [609, 505],
+  L: [440, 272],
+  T: [368, 440],
+  Q: [300, 404],
+  P: [347, 183],
+}
+const markers = () => {
+  const p = {}
+  for (const d of allDocs()) if (d.loc && d.mark) p[d.loc] = d
+  return p
+}
+function position() {
+  let width = $('map').clientWidth,
+    height = $('map').clientHeight
+  let scale = Math.min(width / 806, height / 742) * zoom
+  const w = 806 * scale,
+    h = 742 * scale
+  px = Math.max(-w * 0.45, Math.min(w * 0.45, px))
+  py = Math.max(-h * 0.42, Math.min(h * 0.42, py))
+  let x = (width - w) / 2 + px,
+    y = (height - h) / 2 + py
+  let svg = $('terrain')
+  if (svg)
+    svg.style.cssText =
+      'position:absolute;width:' + w + 'px;height:' + h + 'px;left:' + x + 'px;top:' + y + 'px'
+  $('pins')
+    .querySelectorAll('button')
+    .forEach((b) => {
+      let [a, k] = coords[b.dataset.loc]
+      b.style.left = x + scale * a + 'px'
+      b.style.top = y + scale * k + 'px'
+    })
+}
+new ResizeObserver(position).observe($('map'))
+let water = true
+function atlas() {
+  const pts = markers(),
+    p = pts[focusPin]
+  $('pins').innerHTML = Object.entries(pts)
+    .map(
+      ([k, d]) =>
+        '<button data-loc="' +
+        k +
+        '" data-do="pin:' +
+        k +
+        '" aria-label="' +
+        esc(d.mark) +
+        '" class="marker ' +
+        (k === focusPin ? 'selected' : '') +
+        '">' +
+        ('ABCDE'.includes(k) ? k : icon('pin', 17)) +
+        '<span>' +
+        esc(d.mark) +
+        '</span></button>',
+    )
+    .join('')
+  if ($('flood')) $('flood').style.display = water ? '' : 'none'
+  $('crest')?.remove()
+  if (pts.L && $('terrain'))
+    $('terrain').insertAdjacentHTML(
+      'beforeend',
+      '<g id="crest"><path d="M357 249Q460 259 508 329" fill="none" stroke="white" stroke-width="14" stroke-linecap="round"/><path d="M357 249Q460 259 508 329" fill="none" stroke="#98431d" stroke-width="7" stroke-linecap="round" stroke-dasharray="9 6"/></g>',
+    )
+  let msg = p
+    ? '<h3>' +
+      esc(p.mark) +
+      '</h3><p>' +
+      esc(p.body.split('\n')[0].slice(0, 131)) +
+      (p.body.split('\n')[0].length > 131 ? '…' : '') +
+      '</p>' +
+      btn(
+        'place:' + focusPin,
+        focusPin === 'L' ? 'Voir le profil de la crête' : 'Consulter les pièces',
+        'file',
+        'link',
+      )
+    : '<h3>Rivazur · 8 400 habitants</h3><p>Le 14 octobre 2025, le Solan déborde. Cinq victimes ont transmis leur dossier.</p>' +
+      btn('recap', 'Revoir la séance 4', 'file', 'link')
+  $('controls').innerHTML =
+    btn('layers', water ? 'Crue du 14 octobre 2025' : 'Territoire hors crue', 'layers', 'float layer') +
+    '<div class="float ctrl">' +
+    btn('in', '', 'plus', '', 'Agrandir') +
+    btn('out', '', 'minus', '', 'Réduire') +
+    btn('reset', '', 'zoom', '', 'Recentrer') +
+    '</div><div class="float info">' +
+    msg +
+    '</div><div class="float legend">' +
+    row(
+      (water ? '<i class="swatch"></i> Zone inondée' : 'Fond de plan') +
+        (pts.L ? '<i class="dash"></i> Levée' : ''),
+      '',
+    ) +
+    '<div class="sub">Schéma fictif · sans échelle</div></div>'
+  position()
+}
+$('world').onpointerdown = (e) => {
+  drag = [e.clientX - px, e.clientY - py]
+  e.currentTarget.setPointerCapture(e.pointerId)
+}
+$('world').onpointermove = (e) => {
+  if (drag) {
+    px = e.clientX - drag[0]
+    py = e.clientY - drag[1]
+    position()
+  }
+}
+$('world').onpointerup = $('world').onpointercancel = () => (drag = null)
+const summary =
+  'La séance 4 portait sur l’indemnisation. La reconnaissance Cat Nat de Rivazur vise les inondations et coulées de boue du 14 au 15 octobre 2025. Elle ne tranche pas chaque dossier.'
+const recap = [
+  'Mme Roussel · Maison et mobilier assurés, mur de clôture exclu.',
+  'Atelier Mistral · Machines et stock assurés. La garantie pertes d’exploitation a pris effet le 20 octobre, après la crue.',
+  'M. Lenoir · Voiture assurée au tiers, sans garantie dommages.',
+  'Mme Fabre · Origine des fissures de la piscine incertaine.',
+  'EARL des Ormes · Bâtiment et équipements assurés. Cultures en plein champ à orienter vers un autre régime.',
+]
+function home() {
+  header()
+  atlas()
+  $('panel').innerHTML =
+    tag('Projet B　/　Phase 2') +
+    '<h1>L’Atlas du Solan</h1><p class="lead">Une crue, cinq victimes. Quels dommages aurait-on pu éviter ?</p>' +
+    card(
+      row(
+        '<b>' +
+          (prof ? 'Espace professeur' : 'Commission d’enquête') +
+          '</b><span class="chip">60 min</span>',
+      ) +
+        '<p class="small" style="margin-top:8px">Rivazur et toutes les pièces du dossier sont fictives.</p>',
+    ) +
+    '<form id="login"><h2>' +
+    (prof ? 'Piloter la séance' : 'Rejoindre l’enquête') +
+    '</h2><p class="sub small">Utilisez votre compte de la séance 4.</p><label>Adresse électronique<input type="email" name="email" autocomplete="username" required></label><label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label><p id="issue" role="alert"></p><button class="primary wide big" style="margin-top:19px">Se connecter ' +
+    icon('next') +
+    '</button></form><hr>' +
+    btn('recap', 'Revoir les cinq dossiers', 'file', 'link') +
+    '<p class="small sub" style="margin-top:12px">Séance 5 · Répondre</p>'
+  $('login').onsubmit = async (e) => {
+    e.preventDefault()
+    let f = e.target
+    f.querySelector('button').disabled = true
+    try {
+      await ready
+      await U.signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value)
+    } catch (e) {
+      issue(e)
+    } finally {
+      f.querySelector('button').disabled = false
+    }
+  }
+}
+function issue(e) {
+  if (!$('issue')) return
+  $('issue').textContent =
+    e?.message === 'access'
+      ? 'Compte non autorisé pour cet espace.'
+      : e?.code?.startsWith('auth/') && e.code !== 'auth/network-request-failed'
+        ? 'Connexion impossible. Vérifiez vos identifiants.'
+        : 'Connexion indisponible. Rechargez la page ou vérifiez votre réseau.'
+  $('issue').className = 'alert'
+}
+async function unpack(code) {
+  let z = new Blob([Uint8Array.from(atob(code), (c) => c.charCodeAt(0))])
+  return JSON.parse(await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).text())
+}
+async function boot() {
+  if (standalone) {
+    uid = 'local'
+    connected = true
+    rehearse()
+    return
+  }
+  const cdn = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-'
+  const [A, d, u] = await Promise.all(['app', 'database', 'auth'].map((k) => import(cdn + k + '.js')))
+  D = d
+  U = u
+  const app = A.initializeApp(window.RIVAZUR_CONFIG.firebase, 'atlasS5' + (prof ? 'Prof' : 'Student'))
+  db = d.getDatabase(app)
+  auth = u.getAuth(app)
+  await u.setPersistence(auth, u.browserSessionPersistence)
+  u.onAuthStateChanged(auth, async (user) => {
+    if (!user) return
+    uid = user.uid
+    try {
+      if (prof) {
+        let p = await get(root + 'pack')
+        if (!p) throw Error('access')
+        pack = await unpack(p)
+      } else {
+        let student = await get('eleves/' + uid)
+        if (!student?.prenom) throw Error('access')
+        me = student.prenom
+        try {
+          oldGroup = String((await get('sessions/seance4/membres/' + uid + '/g')) || '')
+        } catch {}
+      }
+      observe('.info/serverTimeOffset', (v) => (delta = v || 0))
+      observe('.info/connected', (v) => {
+        connected = !!v
+        header()
+        if (v && g) beat()
+      })
+      if (prof) {
+        let id = await get(root + 'active')
+        if (id) listenTeacher(id)
+        else lobby()
+      } else observe(root + 'active', listenStudent)
+    } catch (e) {
+      clear(sub)
+      uid = ''
+      await U.signOut(auth)
+      home()
+      issue(new Error('access'))
+    }
+  })
+}
+function lobby() {
+  header()
+  atlas()
+  $('panel').innerHTML =
+    tag('Espace professeur') +
+    '<h1>L’Atlas du Solan</h1><p class="lead">Préparez vos groupes et les sept temps de l’enquête.</p>' +
+    card(
+      '<b>Préparation privée</b><p>Testez la carte, les pièces et le corrigé sans ouvrir de séance aux étudiants.</p>' +
+        btn('try', 'Répéter la séance', 'map', 'link'),
+    ) +
+    newRunForm() +
+    btn('archives', 'Consulter les archives', 'time', 'link')
+}
+function newRunForm() {
+  return (
+    '<h2>Nouvelle séance</h2><label>Groupes<select id="count"><option>2</option><option selected>3</option><option>4</option></select></label><p class="small sub">Les étudiants demandent à rejoindre un groupe. Vous confirmez les places et désignez le rapporteur.</p><br>' +
+    btn('create', 'Préparer la salle', 'group', 'primary wide')
+  )
+}
+function defaultBoard() {
+  return { status: 'waiting', step: 0, extra: false, created: server() }
+}
+function listenTeacher(id) {
+  clear(stageSub)
+  run = id
+  board = {}
+  nav = 'atlas'
+  logs = {}
+  observe(
+    rpath(),
+    (d) => {
+      if (!d) return
+      const prev = board
+      seat = d.seats || {}
+      writers = d.writers || {}
+      logs = d.logs || {}
+      requests = d.requests || {}
+      presence = d.presence || {}
+      classSize = Object.keys(d.allowed || {}).length
+      const need = Object.keys(requests).filter((u) => !members[u])
+      for (let u of need) {
+        members[u] = { prenom: 'Participant' }
+        get('eleves/' + u)
+          .then((x) => {
+            if (x) members[u] = { prenom: x.prenom, nom: x.nom }
+            updateGroups()
+          })
+          .catch(() => {})
+      }
+      board = d.board || {}
+      if (JSON.stringify(prev) !== JSON.stringify(board)) refresh(prev)
+      else updateGroups()
+    },
+    stageSub,
+  )
+}
+function waiting() {
+  header()
+  atlas()
+  $('panel').innerHTML =
+    tag('Séance 5　/　Accueil') +
+    '<h1>Bonjour ' +
+    esc(me) +
+    '</h1>' +
+    (run
+      ? g
+        ? card('Groupe ' + g + ' · Vous êtes inscrit. La première pièce apparaîtra au signal du professeur.')
+        : applied
+          ? card('Groupe ' + esc(applied) + ' · Votre demande est en attente de validation.') +
+            btn('change', 'Changer de demande', 'group', 'link')
+          : '<h2>Votre groupe</h2><p>Choisissez le numéro attribué par votre professeur.</p><br><div class="stack">' +
+            available
+              .map((k) =>
+                btn('join:' + k, 'Groupe ' + k + (oldGroup === k ? ' · Mon groupe S4' : ''), 'group', 'line'),
+              )
+              .join('') +
+            '</div>'
+      : card('La salle n’est pas encore ouverte. Cette page se met à jour automatiquement.')) +
+    '<hr>' +
+    btn('recap', 'Revoir la séance 4', 'file', 'link')
+}
+function beat() {
+  if (!testing && !prof && g && connected)
+    put(rpath() + 'presence/' + uid, D.serverTimestamp()).catch(() => {})
+}
+setInterval(beat, 18000)
+function listenStudent(id) {
+  clear(stageSub)
+  clearTimeout(delay)
+  run = id || ''
+  board = {}
+  g = ''
+  applied = ''
+  available = []
+  writer = ''
+  logs = {}
+  nav = 'atlas'
+  dirty = false
+  closeModal()
+  $('overlay').innerHTML = ''
+  waiting()
+  if (!id) return
+  const watch = (k, cb) => observe(rpath() + k, cb, stageSub)
+  watch('allowed', (x) => {
+    available = Object.keys(x || {})
+    if (!g) waiting()
+  })
+  watch('requests/' + uid, (x) => {
+    applied = x || ''
+    if (!g) waiting()
+  })
+  watch('seats/' + uid, (k) => {
+    if (!k) {
+      if (g) location.reload()
+      return
+    }
+    if (g && g !== k) {
+      location.reload()
+      return
+    }
+    g = k
+    waiting()
+    beat()
+    watch('writers/' + g, (w) => {
+      writer = w || ''
+      if (current()) student()
+    })
+    watch('logs/' + g, (x) => {
+      logs[g] = x || {}
+      if (!dirty && current()) student()
+      if (nav === 'notes') rail()
+    })
+    watch('board', (b) => {
+      let prev = board
+      board = b || {}
+      if (current()) refresh(prev)
+      else waiting()
+    })
+  })
+}
+function profile(comp = false) {
+  const inspection = timeline()[3]?.docs?.[0]?.body || ''
+  const caption = timeline()[3]?.docs?.[2]?.name || ''
+  const size = inspection.match(/(\d+ cm) sur (\d+ mètres)/) || []
+  const label = esc(size[1] || ''),
+    length = esc(size[2] || '')
+
+  return (
+    '<svg viewBox="0 0 540 190" role="img" aria-label="Profil longitudinal fictif" style="width:100%;margin:12px 0;background:#f0f5ec"><path d="M15 68H156L178 107H360L382 68H525V152H15Z" fill="#d2c1a0" stroke="#755330" stroke-width="2"/><path d="M156 68H382" stroke="#755330" stroke-dasharray="6 4"/><path d="M15 86Q80 82 144 86T275 86T402 86T525 86V152H15Z" class="rise" fill="#168baf" opacity=".43"/><g class="arrows" stroke="#014b66" stroke-width="3" fill="none"><path d="M194 92v38m-7-8 7 8 7-8 M343 92v38m-7-8 7 8 7-8"/></g><g text-anchor="middle" fill="#153f39" font-size="16"><text x="270" y="34" font-weight="bold">' +
+    esc(caption) +
+    '</text><text x="270" y="95">≈ ' +
+    label +
+    '</text><text x="270" y="175">' +
+    length +
+    '</text></g></svg><p class="small sub">Profil longitudinal fictif. Animation de principe, sans échelle ni durée modélisée.</p>' +
+    (comp
+      ? card(
+          '<b>Avec remise à niveau</b><svg viewBox="0 0 540 86" style="width:100%"><path d="M15 25H525V80H15Z" fill="#d2c1a0"/><path d="M156 25L178 64H360L382 25Z" fill="#8ca58a" stroke="#52684d" stroke-dasharray="6 4"/><text x="270" y="51" text-anchor="middle" fill="#112d27" font-size="17">Remise à niveau</text></svg><p>Comparez les deux profils à la lumière du rapport. Quel effet pouvez-vous établir pour le bien étudié ?</p>',
+        )
+      : '')
+  )
+}
+const docView = (d) =>
+  paper(
+    tag('Pièce fictive · ' + (d.at || 'Étape ' + d.step)) +
+      '<h2>' +
+      esc(d.name) +
+      '</h2>' +
+      para(d.body) +
+      (d.loc === 'L' && [4, 6].includes(d.step) && d.id.endsWith('-0') ? profile(d.step === 6) : ''),
+  )
+const docLink = (d) =>
+  btn('doc:' + d.id, '<span>' + esc(d.name) + '</span>' + icon('right', 17), 'file', 'doc')
+function fieldsFor(e) {
+  return timeline()[e.step - 1]?.fields || []
+}
+function answer(e, hide = false) {
+  if (!e) return '<p class="sub">Aucune réponse reçue.</p>'
+  let f = fieldsFor(e)
+  return (
+    (hide
+      ? ''
+      : tag('Étape ' + e.step + ' · ' + time(e.at) + ' · ' + (e.sent ? 'Avis déposé' : 'Brouillon'))) +
+    value(e)
+      .map((v, j) =>
+        txt(v)
+          ? '<div style="margin-top:11px"><b class="small sub">' +
+            esc(f[j]?.[0] || 'Note') +
+            '</b>' +
+            para(txt(v)) +
+            '</div>'
+          : '',
+      )
+      .join('')
+  )
+}
+function history(k) {
+  return (
+    entries(k)
+      .reverse()
+      .map((e) => paper(answer(e)))
+      .join('') || 'Aucune révision pour le moment.'
+  )
+}
+function localNotes() {
+  let notes = []
+  for (let n = 1; n <= board.step; n++)
+    for (const extra of n === 3 ? [false, true] : [false]) {
+      const saved = data(['atlas5', run, uid, g, n, extra].join(':'))
+      if (saved?.v && saved.at > (latest(g, n)?.at || 0))
+        notes.push(
+          paper(tag('Étape ' + n + ' · copie locale non transmise') + para(saved.v.map(txt).join('\n'))),
+        )
+    }
+  return notes.join('')
+}
+function groupPanel() {
+  return groups()
+    .map((k) => {
+      let people = seats().filter((u) => seat[u] === k),
+        count = people.filter((u) => server() - presence[u] < 46000).length
+      return paper(
+        row('<h3>Groupe ' + k + '</h3><span class="chip">' + count + ' en ligne</span>') +
+          people
+            .map(
+              (u) =>
+                '<hr>' +
+                row(
+                  '<span>' +
+                    esc(shortName(u)) +
+                    '</span>' +
+                    (writers[k] === u
+                      ? '<b>Rapporteur</b>'
+                      : btn('write:' + u, 'Donner la main', 'edit', 'line')),
+                ),
+            )
+            .join('') +
+          (!people.length ? '<p class="sub">En attente d’inscription</p>' : ''),
+      )
+    })
+    .join('')
+}
+function rail() {
+  let body = '',
+    docs = allDocs()
+  if (nav === 'atlas') {
+    $('overlay').innerHTML = ''
+    return
+  }
+  if (nav === 'time') {
+    let events = docs.filter((d) => d.at)
+    const dt = (d) => d.at.split('/').reverse().join('')
+    body =
+      '<h1>Chronologie</h1><p class="sub">Les dates incomplètes sont données à leur précision d’origine. Un millésime ne fixe pas l’ordre des actes de la même année.</p><br>' +
+      events
+        .sort((a, b) => dt(a).localeCompare(dt(b)))
+        .map((d) => '<div class="event">' + tag(d.at) + paper(docLink(d) + para(d.body)) + '</div>')
+        .join('')
+  }
+  if (nav === 'docs')
+    body =
+      '<h1>Les pièces ouvertes</h1>' +
+      timeline()
+        .map(
+          (t, j) =>
+            '<h2>' +
+            ('0' + (j + 1)) +
+            '　' +
+            esc(t.title) +
+            '</h2>' +
+            paper(
+              docs
+                .filter((d) => d.step === j + 1)
+                .map(docLink)
+                .join(''),
+            ),
+        )
+        .join('')
+  if (nav === 'notes')
+    body =
+      '<h1>Nos pistes</h1>' +
+      card(
+        'Pour chaque acteur, relevez ce qu’il savait, devait et pouvait faire. Comparez avec ce qu’il a fait. Quel manquement, quel dommage et quel lien ? Quelle pièce manque ?',
+      ) +
+      history(g) +
+      localNotes()
+  if (nav === 'groups') body = '<h1>Les groupes</h1>' + groupPanel()
+  if (nav === 'reports')
+    body =
+      '<h1>Les avis</h1>' +
+      groups()
+        .map((k) =>
+          paper(
+            row('<h3>Groupe ' + k + '</h3>' + btn('hist:' + k, 'Révisions', 'time', 'line')) +
+              answer(latest(k)),
+          ),
+        )
+        .join('')
+  const scroll = $('overlay').firstElementChild?.scrollTop || 0
+  $('overlay').innerHTML =
+    '<div class="rail">' +
+    row(tag('Rivazur　/　Séance 5') + btn('nav:atlas', 'Atlas', 'map', 'line')) +
+    body +
+    '</div>'
+  $('overlay').firstElementChild.scrollTop = scroll
+}
+function refresh(prev = {}) {
+  if (!prof && board.msg && board.msg !== prev.msg) toast(board.msg)
+  const change = prev.step !== board.step || prev.extra !== board.extra || prev.status !== board.status
+  if (change) {
+    if (innerWidth <= 780) window.scrollTo(0, 0)
+    if (dirty && board.extra && !prev.extra && prev.step === 3 && $('work'))
+      data(draftKey(), { v: collect(), at: server() })
+    clearTimeout(delay)
+    dirty = false
+    closeModal()
+    nav = 'atlas'
+    zoom = 1
+    px = py = 0
+    focusPin = current()?.docs.find((d) => d.loc && d.mark)?.loc || ''
+    if (board.extra) focusPin = 'T'
+    $('panel').scrollTop = 0
+    if (prev.step && prev.step !== board.step && !testing) toast('Nouvelle étape · ' + current()?.title)
+  }
+  header()
+  atlas()
+  rail()
+  if (teacher()) pilot()
+  else if (change || !$('work')) student()
+  else if ($('message')) $('message').innerHTML = message()
+}
+function message() {
+  return board.msg ? '<div class="alert"><b>Message du professeur</b>' + para(board.msg) + '</div>' : ''
+}
+function prefix() {
+  return (
+    tag((teacher() ? 'Pilotage　/　' : '') + 'Étape 0' + board.step + ' sur 07') +
+    '<h1>' +
+    esc(current().title) +
+    '</h1>'
+  )
+}
+function pile() {
+  const docs = allDocs().filter((d) => d.step === board.step),
+    first = board.extra ? docs.at(-1) : docs[0]
+  return card(
+    docLink(first) +
+      '<div>' +
+      para(first.body.length > 305 ? first.body.slice(0, 296) + '…' : first.body) +
+      '</div>' +
+      (docs.length > 3
+        ? btn('nav:docs', 'Toutes les pièces ouvertes', 'layers', 'link')
+        : docs
+            .filter((x) => x !== first)
+            .map(docLink)
+            .join('')),
+  )
+}
+function draftKey() {
+  return ['atlas5', run, uid, g, board.step, board.extra].join(':')
+}
+function initial() {
+  const last = latest(g),
+    prev = latest(g, 4)
+  if (last) return value(last)
+  if (board.step === 5) return ['', '', ...value(prev).slice(1, 5)]
+  if (board.step === 7) {
+    const x = value(latest(g, 6))
+    return [x[0] || '', '', x.slice(1).filter(Boolean).join(' · '), '', '']
+  }
+  return []
+}
+function form(t, v) {
+  return t.fields
+    .map(([label, choices, type], j) => {
+      const id = 'a' + j
+      if (type === 'multi')
+        return (
+          '<div class="field">' +
+          esc(label) +
+          '</div>' +
+          choices
+            .map(
+              (o) =>
+                '<label class="row option line" style="padding:9px 13px;border-radius:9px"><input name="' +
+                id +
+                '" type="checkbox" value="' +
+                esc(o) +
+                '" ' +
+                (v[j]?.includes(o) ? 'checked' : '') +
+                '>' +
+                esc(o) +
+                '</label>',
+            )
+            .join('')
+        )
+      return (
+        '<label>' +
+        esc(label) +
+        (choices
+          ? '<select name="' +
+            id +
+            '"><option value="">Choisir…</option>' +
+            choices
+              .map((o) => '<option ' + (o === v[j] ? 'selected' : '') + '>' + esc(o) + '</option>')
+              .join('') +
+            '</select>'
+          : '<textarea name="' +
+            id +
+            '" rows="3" maxlength="1600" placeholder="Votre analyse…">' +
+            esc(txt(v[j])) +
+            '</textarea>') +
+        '</label>'
+      )
+    })
+    .join('')
+}
+function student() {
+  if (!current()) return waiting()
+  const t = current(),
+    last = latest(g),
+    saved = data(draftKey()),
+    local = saved && saved.at > (last?.at || 0) && writer === uid ? saved.v : null
+  let v = local || initial()
+  let s =
+    (preview
+      ? row(
+          '<b>' +
+            (testing ? 'Essai · Groupe ' + g : 'Aperçu étudiant') +
+            '</b>' +
+            btn('return', 'Pilotage', 'left', 'line'),
+        )
+      : '') +
+    prefix() +
+    '<div id="message">' +
+    message() +
+    '</div>'
+  if (status() === 'closed')
+    s += card('<h2>Enquête clôturée</h2>' + para(board.end || 'Les réponses sont conservées.'))
+  if (status() === 'paused')
+    s += '<div class="alert">Pause · La saisie reprendra au signal du professeur.</div>'
+  s += pile() + '<h2>' + esc(t.q) + '</h2><p class="sub">' + esc(t.task) + '</p>'
+  if (board.step > 1)
+    s +=
+      '<details><summary>Revoir notre dernier avis</summary>' +
+      answer(latest(g, board.step - 1)) +
+      '</details>'
+  if (!canEdit() && !preview && status() === 'open')
+    s += card('Lecture en direct · Le rapporteur saisit l’avis du groupe.')
+  if (board.step === 7 && !last)
+    s += '<p class="small sub">Relisez et complétez les propositions reprises de votre expertise.</p>'
+  s +=
+    '<form id="work"><fieldset ' +
+    (canEdit() ? '' : 'disabled') +
+    '>' +
+    form(t, v) +
+    '</fieldset>' +
+    row(
+      '<small id="saveState">' +
+        (local
+          ? 'Brouillon local à vérifier'
+          : last?.sent
+            ? 'Avis déposé à ' + time(last.at)
+            : last
+              ? 'Brouillon reçu'
+              : '') +
+        '</small>' +
+        (canEdit()
+          ? btn('submit', last?.sent ? 'Réviser notre avis' : 'Déposer notre avis', 'send', 'primary')
+          : ''),
+      'between sticky',
+    ) +
+    '</form>' +
+    btn('nav:notes', 'Revoir toutes nos pistes', 'time', 'link')
+  if (board.step === 3 && !board.extra)
+    s += '<div class="alert">Le professeur ouvrira le constat après vos décisions.</div>'
+  $('panel').innerHTML = s
+  $('work').onsubmit = (e) => e.preventDefault()
+  $('work').oninput = () => {
+    dirty = true
+    const v = collect()
+    data(draftKey(), { v, at: server() })
+    $('saveState').textContent = connected ? 'Saisie en cours…' : 'Brouillon sur cet appareil'
+    clearTimeout(delay)
+    delay = setTimeout(() => save(false), 1500)
+  }
+}
+function collect() {
+  let fd = new FormData($('work'))
+  return current().fields.map((f, j) => (f[2] === 'multi' ? fd.getAll('a' + j) : fd.get('a' + j) || ''))
+}
+async function save(sent) {
+  if (!canEdit() || !$('work')) return
+  clearTimeout(delay)
+  const v = collect(),
+    key = draftKey(),
+    id = ++seq
+  if (sent && v.some((x) => !txt(x).trim()))
+    return toast('Complétez chaque réponse avant de déposer votre avis.')
+  if (sent && Array.isArray(v[0]) && v[0].length > 1 && v[0].includes(current().fields[0][1].at(-1)))
+    return toast('Choisissez des acteurs ou indiquez que vous réservez votre avis.')
+  if (!sent && JSON.stringify(v) === JSON.stringify(value(latest(g)))) return
+  const e = {
+    uid,
+    at: testing ? server() : D.serverTimestamp(),
+    step: board.step,
+    extra: board.extra,
+    sent,
+    payload: JSON.stringify(v),
+  }
+  let state = $('saveState')
+  state.textContent = connected ? 'Transmission…' : 'Hors ligne · en attente'
+  try {
+    if (testing) {
+      ;(logs[g] ??= {})['v' + Date.now()] = e
+      persistTest()
+    } else await D.push(path(rpath() + 'logs/' + g), e)
+    if (id !== seq || key !== draftKey() || !$('work') || JSON.stringify(collect()) !== e.payload) return
+    dirty = false
+    data(key, null)
+    state.textContent = sent ? 'Avis déposé' : 'Brouillon reçu'
+    if (sent) {
+      toast('Avis déposé · révision conservée')
+      student()
+    }
+  } catch {
+    state.textContent = 'Envoi refusé · copie locale conservée'
+    toast('Avis non transmis. Vérifiez la connexion et l’étape.')
+  }
+}
+function groupList() {
+  let pending = status() === 'closed' ? [] : Object.keys(requests).filter((u) => !seat[u])
+  return (
+    (pending.length
+      ? card(
+          '<b>Demandes à valider</b>' +
+            pending
+              .map((u) =>
+                row(
+                  '<span>' +
+                    esc(shortName(u)) +
+                    ' · G' +
+                    esc(requests[u]) +
+                    '</span>' +
+                    btn('allow:' + u, 'Accepter', 'check', 'line'),
+                ),
+              )
+              .join(''),
+        )
+      : '') +
+    row('<h3>Groupes</h3>' + btn('nav:groups', 'Gérer les places', 'group', 'link')) +
+    groups()
+      .map((k) => {
+        let users = seats().filter((u) => seat[u] === k),
+          n = users.filter((u) => server() - presence[u] < 46000).length,
+          e = latest(k)
+        return (
+          '<button class="paper wide between" data-do="hist:' +
+          k +
+          '"><span style="text-align:left">Groupe ' +
+          k +
+          '<br><small>' +
+          n +
+          ' en ligne sur ' +
+          users.length +
+          '</small></span><span class="chip">' +
+          (e?.sent ? 'Avis déposé' : e ? 'Brouillon' : 'En attente') +
+          '</span>' +
+          icon('right') +
+          '</button>'
+        )
+      })
+      .join('')
+  )
+}
+function updateGroups() {
+  if (!teacher()) return
+  if ($('teams')) $('teams').innerHTML = groupList()
+  if (['reports', 'groups'].includes(nav)) rail()
+}
+function pilot() {
+  let t = current()
+  let top = t ? prefix() : tag('Pilotage　/　Séance 5') + '<h1>L’Atlas du Solan</h1>'
+  if (testing)
+    top =
+      card(
+        row(
+          '<b>Répétition privée</b>' +
+            btn('exitTest', standalone ? 'Recommencer' : 'Quitter', 'left', 'line'),
+        ),
+      ) + top
+  if (status() === 'waiting')
+    top +=
+      card(
+        'Invitez les groupes à ouvrir la page étudiante. Validez leur demande. Le premier membre accepté devient rapporteur.',
+      ) +
+      btn('link', 'Copier le lien étudiant', 'send', 'line wide') +
+      '<br>' +
+      btn('launch', 'Lancer l’enquête', 'next', 'primary wide')
+  if (status() === 'closed')
+    top +=
+      card(para(board.end || 'Séance clôturée.')) +
+      (!testing
+        ? btn('new', 'Nouvelle séance', 'plus', 'line')
+        : btn('resetTest', 'Recommencer la répétition', 'plus', 'line'))
+  if (t && status() !== 'closed')
+    top +=
+      row(
+        btn(
+          'pause',
+          status() === 'paused' ? 'Reprendre' : 'Pause',
+          status() === 'paused' ? 'next' : 'pause',
+          'line',
+        ) +
+          (status() !== 'paused'
+            ? btn(
+                'next',
+                board.step === 7
+                  ? 'Clôturer'
+                  : board.step === 3 && !board.extra
+                    ? 'Révéler le constat'
+                    : 'Ouvrir l’étape ' + (board.step + 1),
+                'next',
+                'primary',
+              )
+            : ''),
+      ) + '<hr>'
+  if (t)
+    top += row(
+      btn('preview', 'Vue étudiant', 'map', 'line') +
+        btn('compare', 'Projeter', 'screen', 'line') +
+        btn('message', 'Message', 'send', 'link'),
+    )
+  $('panel').innerHTML =
+    top +
+    message() +
+    '<div id="teams">' +
+    groupList() +
+    '</div>' +
+    (t
+      ? card(
+          tag('Relance privée') +
+            para(pack[board.step - 1].tip) +
+            btn('guide', 'Corrigé professeur', 'lock', 'link'),
+        )
+      : '') +
+    '<hr>' +
+    row(
+      btn('plan', 'Conducteur', 'file', 'line') +
+        btn('exports', 'Exporter', 'send', 'line') +
+        (!testing ? btn('archives', 'Archives', 'time', 'link') : ''),
+    ) +
+    (status() !== 'closed' ? btn('stop', 'Clôturer la séance', '', 'link danger') : '')
+}
+function release(n, extra = false) {
+  const t = pack[n - 1]
+  const item = { title: t.title, min: t.min, docs: [...t.docs], fields: [...t.fields], q: t.q, task: t.task }
+  if (extra) {
+    item.docs.push(t.extra)
+    item.fields.push(t.more)
+    item.task = 'Revenez sur vos deux décisions à la lumière du constat et complétez la dernière question.'
+  }
+  return {
+    step: n,
+    status: 'open',
+    started: extra ? board.started : server(),
+    extra,
+    opened: { ...board.opened, ['s' + n]: JSON.stringify(item) },
+    msg: '',
+  }
+}
+function persistTest() {
+  data('atlas5:private:' + uid, { board, logs, classSize, run })
+}
+function rehearse(reset = false) {
+  clear(stageSub)
+  testing = true
+  preview = false
+  nav = 'atlas'
+  g = ''
+  seat = {}
+  presence = {}
+  requests = {}
+  writers = {}
+  members = {}
+  writer = ''
+  let saved = !reset && data('atlas5:private:' + uid)
+  board = saved?.board || defaultBoard()
+  run = saved?.run || 'test' + Date.now()
+  logs = saved?.logs || {}
+  classSize = saved?.classSize || 3
+  if (!board.step) board = { ...board, ...release(1) }
+  for (let k of groups()) {
+    seat['local' + k] = k
+    members['local' + k] = { prenom: 'Équipe ' + k }
+    presence['local' + k] = server()
+    writers[k] = 'local' + k
+  }
+  persistTest()
+  refresh()
+}
+async function control(obj) {
+  closeModal()
+  if (testing) {
+    let prev = board
+    board = { ...board, ...obj }
+    persistTest()
+    refresh(prev)
+    return
+  }
+  if (!connected) throw Error('offline')
+  const before = board
+  let result = await D.runTransaction(
+    path(rpath() + 'board'),
+    (b) => {
+      if (!b || b.step !== before.step || b.status !== before.status || b.extra !== before.extra) return
+      return { ...b, ...obj }
+    },
+    { applyLocally: false },
+  )
+  if (!result.committed) throw Error('étape modifiée')
+}
+async function startRoom() {
+  const count = Number($('count').value)
+  if (![2, 3, 4].includes(count)) return
+  const id = D.push(path(root + 'runs')).key
+  const prev = await get(root + 'active')
+  if (prev && (await get(root + 'runs/' + prev + '/board/status')) !== 'closed') {
+    closeModal()
+    return listenTeacher(prev)
+  }
+  await put(root + 'runs/' + id, {
+    board: defaultBoard(),
+    allowed: Object.fromEntries(Array.from({ length: count }, (_, j) => [j + 1, true])),
+  })
+  const r = await D.runTransaction(path(root + 'active'), (x) => (x === null || x === prev ? id : undefined))
+  if (!r.committed) throw Error('active')
+  closeModal()
+  listenTeacher(id)
+}
+function project(evolution = false) {
+  const chosen = Array.from(document.querySelectorAll('#modal input:checked')).map((x) => x.value)
+  if (!chosen.length) {
+    $('modal').querySelector('p').textContent = 'Sélectionnez au moins un groupe.'
+    return
+  }
+  const all = chosen.map((k, j) => {
+    let items = evolution ? [1, 4, 5, 6, 7].filter((n) => n <= board.step) : [board.step]
+    return paper(
+      '<h2>Avis ' +
+        String.fromCharCode(65 + j) +
+        '</h2>' +
+        items.map((n) => '<hr>' + tag('Étape ' + n) + answer(latest(k, n, true), true)).join(''),
+    )
+  })
+  show(
+    evolution ? 'Évolution des avis' : current().title,
+    '<div class="grid">' + all.join('') + '</div>',
+    true,
+  )
+}
+function exportRun(room, mode, ds = logs, b = board) {
+  let items = []
+  for (const [k, group] of Object.entries(ds || {}))
+    for (const e of Object.values(group || {})) {
+      const t = parse(b.opened?.['s' + e.step])
+      const responses = value(e).map((v, n) => [t?.fields[n]?.[0] || 'Réponse', txt(v)])
+      items.push({
+        groupe: k,
+        étape: e.step,
+        horodatage: new Date(e.at).toISOString(),
+        constat: e.extra,
+        dépôt: e.sent,
+        réponses: responses,
+      })
+    }
+  items.sort((a, b) => a.horodatage.localeCompare(b.horodatage))
+  const name = 'Rivazur-S5-' + room
+  if (mode === 'json') return file(name + '.json', JSON.stringify(items, null, 2), 'application/json')
+  const rows = [
+    ['Groupe', 'Étape', 'Date UTC', 'Constat', 'Dépôt', 'Question', 'Réponse'],
+    ...items.flatMap((x) =>
+      x.réponses.map(([q, v]) => [
+        x.groupe,
+        x.étape,
+        x.horodatage,
+        x.constat ? 'Oui' : 'Non',
+        x.dépôt ? 'Oui' : 'Non',
+        q,
+        v,
+      ]),
+    ),
+  ]
+  const quote = (x) =>
+    '"' +
+    String(x)
+      .replace(/^[\s]*[=+@-]/, (m) => "'" + m)
+      .replaceAll('"', '""') +
+    '"'
+  file(
+    name + '.csv',
+    '\uFEFF' + rows.map((r) => r.map(quote).join(';')).join('\r\n'),
+    'text/csv;charset=utf-8',
+  )
+}
+const yes = (title, s, a, label) =>
+  show(title, para(s) + '<br>' + row(btn('close', 'Annuler', '', 'line') + btn(a, label, 'check', 'primary')))
+async function doIt(command) {
+  const [a, k, j] = command.split(':')
+  switch (a) {
+    case 'close':
+      return closeModal()
+    case 'account':
+      return show(
+        'Ma séance',
+        tag(testing ? 'Répétition sur cet appareil' : prof ? 'Professeur' : me) +
+          (teacher()
+            ? btn('plan', 'Voir les sept étapes', 'file', 'wide line') +
+              (testing
+                ? btn('exitTest', standalone ? 'Recommencer' : 'Quitter la répétition', 'left', 'wide line')
+                : btn('try', 'Répétition privée', 'map', 'wide line'))
+            : '') +
+          (!standalone && !testing ? btn('logout', 'Se déconnecter', '', 'wide line') : ''),
+      )
+    case 'logout':
+      await U.signOut(auth)
+      return location.reload()
+    case 'recap':
+      return show('Séance 4 · Réparer', para(summary) + recap.map(paper).join(''))
+    case 'change':
+      applied = ''
+      return waiting()
+    case 'join':
+      return put(rpath() + 'requests/' + uid, k)
+    case 'nav':
+      nav = k
+      header()
+      rail()
+      if (innerWidth <= 780) window.scrollTo(0, 0)
+      return
+    case 'layers':
+      water = !water
+      return atlas()
+    case 'in':
+      zoom = Math.min(3.2, zoom * 1.25)
+      return position()
+    case 'out':
+      zoom = Math.max(1, zoom / 1.25)
+      return position()
+    case 'reset':
+      zoom = 1
+      px = py = 0
+      return position()
+    case 'pin':
+    case 'place':
+      focusPin = k
+      atlas()
+      return show(
+        markers()[k].mark,
+        allDocs()
+          .filter((d) => d.loc === k)
+          .reverse()
+          .map(docView)
+          .join(''),
+      )
+    case 'doc': {
+      let d = allDocs().find((x) => x.id === k)
+      focusPin = d.loc || focusPin
+      atlas()
+      return show(
+        'Archives · étape ' + d.step,
+        docView(d) + (teacher() ? btn('fullDoc:' + k, 'Afficher en plein écran', 'screen', 'primary') : ''),
+      )
+    }
+    case 'fullDoc': {
+      let d = allDocs().find((x) => x.id === k)
+      return show(
+        'Rivazur · Document fictif',
+        '<div style="max-width:970px;margin:auto">' + docView(d) + '</div>',
+        true,
+      )
+    }
+    case 'submit':
+      return save(true)
+    case 'return':
+      if (!preview) return
+      clearTimeout(delay)
+      if (testing && dirty) await save(false)
+      preview = false
+      g = ''
+      writer = ''
+      nav = 'atlas'
+      return refresh()
+  }
+  if (!teacher()) return
+  switch (a) {
+    case 'try':
+      closeModal()
+      return rehearse()
+    case 'exitTest':
+      if (standalone)
+        return yes(
+          'Recommencer la répétition ?',
+          'Les notes de cet essai seront remplacées. Vous pouvez auparavant les exporter.',
+          'resetTest',
+          'Recommencer',
+        )
+      return location.reload()
+    case 'resetTest':
+      closeModal()
+      return rehearse(true)
+    case 'plan':
+      return show(
+        'Conducteur · 60 minutes',
+        pack
+          .map(
+            (t, i) =>
+              '<details><summary>' +
+              (i + 1) +
+              ' · ' +
+              esc(t.title) +
+              '　' +
+              t.min +
+              ' min</summary>' +
+              card(para(t.task)) +
+              t.docs
+                .concat(t.extra ? [t.extra] : [])
+                .map((d) => '<h3>' + esc(d.name) + '</h3>' + para(d.body) + '<hr>')
+                .join('') +
+              tag('Corrigé privé') +
+              para(t.guide) +
+              '</details>',
+          )
+          .join(''),
+      )
+    case 'new':
+      return show('Préparer la suite', newRunForm())
+    case 'create':
+      return startRoom()
+    case 'allow': {
+      const target = requests[k]
+      if (!target || seat[k] || testing) return
+      await put(rpath() + 'seats/' + k, target)
+      if (!writers[target]) await D.runTransaction(path(rpath() + 'writers/' + target), (u) => u || k)
+      return
+    }
+    case 'write':
+      if (!testing && seat[k]) return put(rpath() + 'writers/' + seat[k], k)
+      return
+    case 'link':
+      await navigator.clipboard.writeText(new URL('index.html', location.href).href)
+      toast('Lien étudiant copié')
+      return
+    case 'launch':
+      return yes(
+        'Ouvrir la première pièce ?',
+        'En lançant la séance, vous validez les pièces fictives relues dans le conducteur. Le corrigé reste privé.',
+        'go',
+        'Lancer',
+      )
+    case 'go':
+      return control(release(1))
+    case 'pause':
+      return status() === 'paused'
+        ? control({ status: 'open', started: board.started + server() - board.pause, pause: 0 })
+        : control({ status: 'paused', pause: server() })
+    case 'next':
+      if (board.step === 7) return doIt('stop')
+      return yes(
+        board.step === 3 && !board.extra ? 'Ouvrir le constat ?' : 'Ouvrir l’étape suivante ?',
+        groups().filter((k) => latest(k)?.sent).length +
+          ' avis déposés sur ' +
+          classSize +
+          '. Les brouillons reçus restent dans l’historique. Une pièce ouverte restera consultable.',
+        'advance',
+        'Ouvrir',
+      )
+    case 'advance':
+      return control(board.step === 3 && !board.extra ? release(3, true) : release(board.step + 1))
+    case 'stop':
+      return yes(
+        'Clôturer la séance ?',
+        'Les réponses seront figées. Vous pourrez les exporter et préparer une nouvelle séance.',
+        'end',
+        'Clôturer',
+      )
+    case 'end':
+      return control({
+        status: 'closed',
+        end: board.step === 7 ? pack[6].end : 'Séance clôturée.',
+        pause: server(),
+      })
+    case 'preview':
+      if (testing)
+        return show(
+          'Essayer comme étudiant',
+          groups()
+            .map((k) => btn('team:' + k, 'Groupe ' + k, 'group', 'line wide'))
+            .join(''),
+        )
+      return doIt('team:1')
+    case 'team':
+      closeModal()
+      preview = true
+      g = k
+      writer = testing ? uid : ''
+      nav = 'atlas'
+      return refresh()
+    case 'guide':
+      return show(
+        'Repères professeur',
+        card(para(pack[board.step - 1].tip)) +
+          para(pack[board.step - 1].guide) +
+          paper(
+            'Écoutez le choix des preuves, le lien causal et les limites reconnues. Une hypothèse abandonnée avec une bonne justification est un progrès.',
+          ),
+      )
+    case 'hist':
+      return show('Groupe ' + k + ' · Révisions', history(k))
+    case 'compare':
+      return show(
+        'Préparer la projection',
+        para(
+          'Seuls les avis déposés sont projetés. Relisez les extraits avant de partager cet écran. Les noms et les numéros des groupes sont masqués.',
+        ) +
+          groups()
+            .map((k) =>
+              paper(
+                '<label class="row option"><input type="checkbox" value="' +
+                  k +
+                  '" ' +
+                  (latest(k, board.step, true) ? 'checked' : '') +
+                  '>Groupe ' +
+                  k +
+                  '</label>' +
+                  answer(latest(k, board.step, true)),
+              ),
+            )
+            .join('') +
+          row(
+            btn('screen', 'Avis déposés', 'screen', 'primary') +
+              btn('evolution', 'Évolution', 'time', 'line'),
+          ),
+      )
+    case 'screen':
+    case 'evolution':
+      return project(a === 'evolution')
+    case 'message':
+      return show(
+        'Message aux groupes',
+        '<label>Consigne courte<textarea id="msg" maxlength="240">' +
+          esc(board.msg) +
+          '</textarea></label>' +
+          btn('send', 'Diffuser', 'send', 'primary') +
+          btn('erase', 'Retirer', '', 'link'),
+      )
+    case 'send':
+    case 'erase':
+      return control({ msg: a === 'send' ? $('msg').value.trim() : '' })
+    case 'exports':
+      return show(
+        'Exporter les révisions',
+        para('Toutes les versions reçues, brouillons compris, sans les identifiants de connexion.') +
+          row(btn('csv', 'CSV', '', 'line') + btn('json', 'JSON', '', 'line')),
+      )
+    case 'csv':
+    case 'json':
+      return exportRun(run, a)
+    case 'archives': {
+      cache = (await get(root + 'runs')) || {}
+      return show(
+        'Archives des séances',
+        Object.entries(cache)
+          .reverse()
+          .map(([id, d]) =>
+            paper(
+              '<b>' +
+                new Date(d.board.created).toLocaleString('fr-FR') +
+                '</b>' +
+                row(
+                  btn('archive:' + id + ':csv', 'CSV', '', 'line') +
+                    btn('archive:' + id + ':json', 'JSON', '', 'line'),
+                ),
+            ),
+          )
+          .join('') || 'Aucune séance archivée.',
+      )
+    }
+    case 'archive':
+      return exportRun(k, j, cache[k].logs, cache[k].board)
+  }
+}
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-do]')
+  if (!b || b.disabled) return
+  b.disabled = true
+  try {
+    await doIt(b.dataset.do)
+  } catch (e) {
+    err(e)
+  } finally {
+    b.disabled = false
+  }
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('modal').open && nav !== 'atlas') doIt('nav:atlas')
+})
+home()
+const ready = boot()
+ready.catch(issue)
+async function loadMap() {
+  const bytes=Uint8Array.from(atob(mapData), c=>c.charCodeAt(0))
+  const markup=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+  $('world').innerHTML = markup
+  atlas()
+}
+loadMap().catch(() => {
+  $('world').innerHTML = 'Schéma indisponible · les pièces restent accessibles.'
+})
+
+</script>
+  </body>
+</html>
