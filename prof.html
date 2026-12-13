@@ -73,6 +73,12 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .st.attente{background:#33377A;color:#B8BBED}.st.direct{background:rgba(101,213,197,.2);color:#65D5C5}.st.pause{background:rgba(245,196,81,.2);color:#F5C451;animation:blink 1.4s infinite}.st.fin{background:rgba(255,97,54,.2);color:#FF8A66}
 @keyframes blink{50%{opacity:.55}}
 .ctl .btn{min-height:40px;padding:6px 16px;font-size:14px}
+.ma .livepill,.ma .clock,.ma #projBtn,.ma #frise,.ma #ban,.ma #cockpit aside{display:none!important}
+.ma #cockpit .ckg{grid-template-columns:minmax(0,1fr);max-width:1100px;margin:0 auto;width:100%}
+.ak3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 18px}.ak3 div{background:var(--card);border-radius:18px;padding:16px 20px}.ak3 b{display:block;font-size:40px;line-height:1.1}.ak3 span{color:var(--muted);font-size:15px}
+.akb{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.akb .btn{min-height:50px;font-size:16px}
+.akm{display:flex;gap:8px;margin-bottom:4px}.akm input{flex:1;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--card);padding:6px 16px;color:inherit;font:inherit}
+.akt{margin-top:14px;font-size:15px}.akt tr.nn td{color:var(--muted)}
 .vt{display:flex;background:var(--card);border-radius:20px;padding:3px}.vt button{border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:17px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}.vt button[aria-pressed=true]{background:var(--or);color:#101828}
 .ck{max-width:1500px;margin:0 auto;padding:18px 24px 60px;display:grid;gap:16px}
 .frise{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -557,17 +563,24 @@ function soloRows(){const ids=new Set([...Object.keys(SOLO)]);return [...ids].ma
   const ans=LINES.filter(l=>a[l.id]&&a[l.id].v).length;const cor=LINES.filter(l=>l.step<cur);const ok=cor.filter(l=>a[l.id]&&a[l.id].v===CORR[l.id].v).length;
   return {u,name:who(u)||'?',cur,done:!!d.done,ans,ok,nc:cor.length,at:d.at||0,concl:d.concl||'',p0:(a.P0||{}).t||''}}).sort((x,y)=>(y.done-x.done)||(y.cur-x.cur)||x.name.localeCompare(y.name,'fr'))}
 function ago(t){if(!t)return '—';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'à l’instant';if(m<60)return 'il y a '+m+' min';const h=Math.round(m/60);if(h<48)return 'il y a '+h+' h';return new Date(t).toLocaleDateString('fr-FR')}
-function drawAuto(){$('frise').hidden=true;$('ban').hidden=true;const rs=soloRows();const nIns=Object.keys(ELEVES).length;const fin=rs.filter(r=>r.done).length;
-  const open=ETAT!=='fin'&&!(DEADL&&Date.now()>DEADL);
-  $('ckMain').innerHTML=`<p class="kick">${open?'JEU EN AUTONOMIE · OUVERT':'JEU EN AUTONOMIE · FERMÉ'}${DEADL?' · jusqu’au '+esc(dlTxt()):''}</p><h2 class="big">Suivi des étudiants</h2>
-  <p class="when">${rs.length} ont commencé · ${fin} ont terminé · ${nIns} inscrits au cours</p>
-  <div class="pills">${[0,1,2,3,4,5,6].map(i=>{const n=rs.filter(r=>!r.done&&Math.min(r.cur,6)===i).length;return `<div class="pl ${n?'go':'off'}"><b>Étape ${i}</b><span>${n} en cours</span></div>`}).join('')}<div class="pl ${fin?'ok':'off'}"><b>Terminé</b><span>${fin} étudiant${fin>1?'s':''}</span></div></div>
-  ${rs.length?`<table class="ctab rost"><thead><tr><th>Étudiant</th><th>Où il en est</th><th>Verdicts donnés</th><th>Justes (corrigés)</th><th>Activité</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.done?'<b style="color:var(--teal)">Terminé</b>':r.cur?'Étape '+Math.min(r.cur,6):'Mission (étape 0)'}</td><td>${r.ans} / ${LINES.length}</td><td>${r.nc?r.ok+' / '+r.nc:'—'}</td><td>${ago(r.at)}</td></tr>`).join('')}</tbody></table>`:'<p>Personne n’a encore commencé.</p>'}
-  <p style="margin-top:12px;font-size:14px;color:var(--muted)">Les réponses détaillées et les conclusions sont dans le CSV (Détails, Export et réglages).</p>`;
+function drawAuto(){const open=ETAT!=='fin'&&!(DEADL&&Date.now()>DEADL);
+  const byU={};for(const r of soloRows())byU[r.u]=r;
+  const ids=new Set([...Object.keys(ELEVES),...Object.keys(SOLO)]);
+  const rows=[...ids].map(u=>byU[u]||{u,name:who(u)||'?',cur:0,done:false,ok:0,nc:0,at:0,none:true});
+  const rank=r=>r.none?2:r.done?1:0;rows.sort((a,b)=>rank(a)-rank(b)||(b.cur-a.cur)||a.name.localeCompare(b.name,'fr'));
+  const nStart=rows.filter(r=>!r.none).length,nDone=rows.filter(r=>r.done).length;
   const msg=`Rivazur, le jeu de la séance 4, est ouvert${DEADL?' jusqu’au '+dlTxt():''}. Lien : https://vbicini-creator.github.io/rivazur/ · Créez votre compte avec le code de classe AZUR (ou connectez-vous), puis avancez étape par étape : chaque étape validée affiche sa correction.`;
-  SUG={k:'Partager',w:'Envoie le lien aux étudiants',y:msg,b:'Copier le message',f:()=>{navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>{$('msg').textContent='Message copié.'},()=>{})}};
-  $('sug').innerHTML=`<p class="k">ACTION SUGGÉRÉE · ${SUG.k}</p><p class="w">${SUG.w}</p><p class="y">${esc(msg)}</p><button class="btn" type="button" id="sugGo">${SUG.b}</button>${DEADL?'':'<p class="nx">Fixe la date limite en haut (jusqu’au …).</p>'}`;
-  $('live2').innerHTML='<p style="margin:0;color:var(--muted)">En autonomie, chaque étudiant ouvre lui-même les étapes en validant la précédente.</p>';$('ckCode').innerHTML=''}
+  const st=r=>r.none?'<span style="color:var(--muted)">pas commencé</span>':r.done?'<b style="color:var(--teal)">terminé</b>':(r.cur?'étape '+Math.min(r.cur,6)+' sur 6':'lit la mission');
+  $('ckMain').innerHTML=`<p class="kick" style="color:${open?'var(--teal)':'#FF8A66'}">${open?'LE JEU EST OUVERT':'LE JEU EST FERMÉ'}${DEADL?' · jusqu’au '+esc(dlTxt()):' · pas de date limite'}</p>
+  <h2 class="big">Rivazur en autonomie</h2>
+  <div class="ak3"><div><b>${ids.size}</b><span>inscrits</span></div><div><b>${nStart}</b><span>ont commencé</span></div><div><b>${nDone}</b><span>ont terminé</span></div></div>
+  <div class="akb"><button class="btn" type="button" id="akCopy">Copier le message pour les étudiants</button><button class="btn sec" type="button" id="akCsv">Télécharger les réponses (CSV)</button></div>
+  <form class="akm" id="akMsg"><input id="akTxt" maxlength="140" placeholder="Écrire un message à tous les étudiants connectés…" aria-label="Message aux étudiants"><button class="btn sec" type="submit">Envoyer</button></form>
+  <p class="sent" id="akSent" aria-live="polite"></p>
+  ${rows.length?`<table class="ctab rost akt"><thead><tr><th>Étudiant</th><th>Où il en est</th><th>Verdicts justes</th><th>Dernière activité</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.none?'nn':''}"><td>${esc(r.name)}</td><td>${st(r)}</td><td>${r.nc?r.ok+' sur '+r.nc:'—'}</td><td>${r.none?'—':ago(r.at)}</td></tr>`).join('')}</tbody></table>`:'<p>Personne n’est encore inscrit.</p>'}`;
+  SUG=null;$('akCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>{$('akSent').textContent='Message copié : colle-le dans ton mail ou sur l’ENT.'},()=>{$('akSent').textContent=msg})};
+  $('akCsv').onclick=()=>$('csv').click();
+  $('akMsg').onsubmit=e=>{e.preventDefault();const t=$('akTxt').value.trim();if(!t)return;sendMsg(t);$('akTxt').value='';$('akSent').textContent='Message envoyé à '+hhmm(new Date())+' : « '+t+' »'}}
 function drawCockpit(){if(!STEPS.length)return;if(MAUTO){drawAuto();return}$('frise').hidden=false;if(VIEW===null)VIEW=step;const V=VIEW,L=step,el=elapsed(),left=stepDur(L)-el;
   $('frise').innerHTML=STEPS.map((x,i)=>`<button type="button" class="fs${i<L?' done':''}${i===L?' live':''}${i===V?' view':''}" data-v="${i}" data-b="${({attente:'EN ATTENTE',pause:'EN PAUSE',fin:'TERMINÉE'})[ETAT]||'EN DIRECT'}" aria-current="${i===V?'step':'false'}"><b>${i} · ${esc(x.title)}</b><span>${hm(TIMES[i])}</span></button>`).join('');
   const ban=$('ban');if(V!==L){ban.hidden=false;ban.innerHTML=`<span>Tu consultes l’étape <b>${V}</b> : rien ne change pour les étudiants. Eux sont à l’étape <b>${L}</b>.</span><button class="btn sec" type="button" id="backLive">Revenir au direct <kbd>Échap</kbd></button>`}else ban.hidden=true;
@@ -619,7 +632,7 @@ function drawCtl(){if(MAUTO){const open=ETAT!=='fin'&&!(DEADL&&Date.now()>DEADL)
   $('ctl').innerHTML=`<span class="st ${ETAT}">${L}${ETAT==='pause'&&PAUSED?' · '+fmt((Date.now()-PAUSED)/1000):''}</span>${b}`}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;const a=b.dataset.ctl;if(a==='stop')twoClick(b,MAUTO?'Confirmer : fermer le jeu':'Confirmer : terminer',()=>runCtl('stop'));else if(a==='auto')twoClick(b,'Confirmer : ouvrir en autonomie',()=>runCtl('auto'));else if(a==='live')twoClick(b,'Confirmer : repasser en direct',()=>runCtl('live'));else runCtl(a)});
 $('ctl').addEventListener('change',e=>{if(e.target.id==='dl'){const v=e.target.value;putState({deadline:v?new Date(v+'T23:59:59').getTime():null},v?'Date limite enregistrée.':'Date limite retirée.')}});
-function drawAll(){drawCtl();if(!STEPS.length)return;if(MODE.v==='ck')drawCockpit();drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
+function drawAll(){document.body.classList.toggle('ma',MAUTO);drawCtl();if(!STEPS.length)return;if(MODE.v==='ck')drawCockpit();drawPilot();renderGroups();drawLines();drawCG();drawDer();if(proj)drawProj();pvSync()}
 
 function cgHTML(l,withSend){const c=CORR[l.id],t=TEACH.lines[l.id]||{};
   return `<div class="cgl"><b>${esc(l.label)}</b> · <span class="vchip ${c.v}">${(c.vl||VS[c.v])}</span><p class="r">${esc(KEYS[c.k])}</p><p>${c.t}</p>${t.attendu?`<p><b style="color:var(--teal);font-size:12px">À vérifier attendu</b> ${esc(t.attendu)}</p>`:''}${c.ref?`<p>${esc(c.ref)}</p>`:''}${withSend&&t.hints?`<div class="hint2">${t.hints.map((h,i)=>`<button type="button" data-hint="${esc(h)}" title="Envoyer cet indice aux quatre groupes">Indice ${i+1} → envoyer : ${esc(h)}</button>`).join('')}</div>`:''}</div>`}
@@ -694,7 +707,7 @@ async function runCtl(a){const now=Date.now();
   if(a==='resume'){if(PAUSED)return putState({etat:'direct',pausedAt:null,pacc:PACC+(now-PAUSED)});return putState({etat:'direct',openedAt:openedAt||now})}
   if(a==='stop')return putState(MAUTO?{etat:'fin'}:{etat:'fin',pausedAt:ETAT==='pause'?PAUSED:now});
 }
-async function setStep(n){
+async function setStep(n){if(MAUTO){$('msg').textContent='En autonomie, chaque étudiant ouvre lui-même ses étapes : rien à ouvrir ici.';return}
   const codes={};for(let i=1;i<=n;i++)codes[i]=CODES[i];
   try{await ST.setState({...baseState(),etat:'direct',step:n,codes,openedAt:Date.now(),pausedAt:null,pacc:0});$('msg').textContent=''}catch(e){$('msg').textContent='Écriture refusée : vérifie les règles Firebase.'}
 }
