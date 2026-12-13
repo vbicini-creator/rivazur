@@ -78,7 +78,8 @@ kbd{font:600 12px Poppins,Arial;background:var(--card2);border:1px solid var(--l
 .ak3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 18px}.ak3 div{background:var(--card);border-radius:18px;padding:16px 20px}.ak3 b{display:block;font-size:40px;line-height:1.1}.ak3 span{color:var(--muted);font-size:15px}
 .akb{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.akb .btn{min-height:50px;font-size:16px}
 .akm{display:flex;gap:8px;margin-bottom:4px}.akm input{flex:1;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--card);padding:6px 16px;color:inherit;font:inherit}
-.akt{margin-top:14px;font-size:15px}.akt tr.nn td{color:var(--muted)}
+.akh{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.akh h3{margin:0;font-size:18px}
+.akt{margin-top:8px;font-size:15px}.akt tr.nn td{color:var(--muted)}
 .vt{display:flex;background:var(--card);border-radius:20px;padding:3px}.vt button{border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:17px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}.vt button[aria-pressed=true]{background:var(--or);color:#101828}
 .ck{max-width:1500px;margin:0 auto;padding:18px 24px 60px;display:grid;gap:16px}
 .frise{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -465,7 +466,7 @@ function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);
 function stream(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return(t^(t>>>14))>>>0}}
 function dec(b64,code){try{const bin=atob(b64);const r=stream(fnv(norm(code)+'|rivazur'));const out=new Uint8Array(bin.length);let w=0;for(let i=0;i<bin.length;i++){if(i%4===0)w=r();out[i]=bin.charCodeAt(i)^((w>>>((i%4)*8))&255)}const o=JSON.parse(new TextDecoder().decode(out));return o&&o.ok===1?o:null}catch(e){return null}}
 const $ = id => document.getElementById(id);
-let ST=null,CODES=null,STEPS=[],LINES=[],CORR={},NOTES=[],TEACH={steps:[],lines:{}},step=0,openedAt=null,ETAT='attente',MAUTO=false,DEADL=null,SOLO={},PAUSED=null,PACC=0,groups={},prevVotes={},proj=null;
+let ST=null,CODES=null,STEPS=[],LINES=[],CORR={},NOTES=[],TEACH={steps:[],lines:{}},step=0,openedAt=null,ETAT='attente',ESSAIW=null,MAUTO=false,DEADL=null,SOLO={},PAUSED=null,PACC=0,groups={},prevVotes={},proj=null;
 
 function prepare(codes){
   CODES=codes;STEPS=[{n:0,title:'La mission',lines:[]}];CORR={};
@@ -574,12 +575,14 @@ function drawAuto(){const open=ETAT!=='fin'&&!(DEADL&&Date.now()>DEADL);
   $('ckMain').innerHTML=`<p class="kick" style="color:${open?'var(--teal)':'#FF8A66'}">${open?'LE JEU EST OUVERT':'LE JEU EST FERMÉ'}${DEADL?' · jusqu’au '+esc(dlTxt()):' · pas de date limite'}</p>
   <h2 class="big">Rivazur en autonomie</h2>
   <div class="ak3"><div><b>${ids.size}</b><span>inscrits</span></div><div><b>${nStart}</b><span>ont commencé</span></div><div><b>${nDone}</b><span>ont terminé</span></div></div>
-  <div class="akb"><button class="btn" type="button" id="akCopy">Copier le message pour les étudiants</button><button class="btn sec" type="button" id="akCsv">Télécharger les réponses (CSV)</button></div>
+  <div class="akb"><button class="btn" type="button" id="akCopy">Copier le message pour les étudiants</button><button class="btn sec" type="button" id="akCsv">Télécharger les réponses (CSV)</button><button class="btn sec" type="button" id="akTry">Essayer le jeu (rien n’est enregistré)</button></div>
   <form class="akm" id="akMsg"><input id="akTxt" maxlength="140" placeholder="Écrire un message à tous les étudiants connectés…" aria-label="Message aux étudiants"><button class="btn sec" type="submit">Envoyer</button></form>
   <p class="sent" id="akSent" aria-live="polite"></p>
-  ${rows.length?`<table class="ctab rost akt"><thead><tr><th>Étudiant</th><th>Où il en est</th><th>Verdicts justes</th><th>Dernière activité</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.none?'nn':''}"><td>${esc(r.name)}</td><td>${st(r)}</td><td>${r.nc?r.ok+' sur '+r.nc:'—'}</td><td>${r.none?'—':ago(r.at)}</td></tr>`).join('')}</tbody></table>`:'<p>Personne n’est encore inscrit.</p>'}`;
+  <div class="akh"><h3>Inscrits (${ids.size})</h3><button class="btn ghost" type="button" id="akRos">Liste des inscrits (CSV)</button></div>
+  ${rows.length?`<table class="ctab rost akt"><thead><tr><th>Étudiant</th><th>E-mail</th><th>Inscrit le</th><th>Où il en est</th><th>Verdicts justes</th><th>Dernière activité</th></tr></thead><tbody>${rows.map(r=>{const e=ELEVES[r.u]||{};return `<tr class="${r.none?'nn':''}"><td>${esc(r.name)}</td><td>${esc(e.email||'')}</td><td>${e.at?new Date(e.at).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'—'}</td><td>${st(r)}</td><td>${r.nc?r.ok+' sur '+r.nc:'—'}</td><td>${r.none?'—':ago(r.at)}</td></tr>`}).join('')}</tbody></table>`:'<p>Personne n’est encore inscrit.</p>'}`;
   SUG=null;$('akCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>{$('akSent').textContent='Message copié : colle-le dans ton mail ou sur l’ENT.'},()=>{$('akSent').textContent=msg})};
-  $('akCsv').onclick=()=>$('csv').click();
+  $('akCsv').onclick=()=>$('csv').click();$('akRos').onclick=()=>$('rcsv').click();
+  $('akTry').onclick=()=>{ESSAIW=window.open('index.html?apercu=1&essai=1','rivazur-essai');if(!ESSAIW)$('akSent').textContent='Ton navigateur a bloqué l’ouverture : autorise les fenêtres pour ce site.'};
   $('akMsg').onsubmit=e=>{e.preventDefault();const t=$('akTxt').value.trim();if(!t)return;sendMsg(t);$('akTxt').value='';$('akSent').textContent='Message envoyé à '+hhmm(new Date())+' : « '+t+' »'}}
 function drawCockpit(){if(!STEPS.length)return;if(MAUTO){drawAuto();return}$('frise').hidden=false;if(VIEW===null)VIEW=step;const V=VIEW,L=step,el=elapsed(),left=stepDur(L)-el;
   $('frise').innerHTML=STEPS.map((x,i)=>`<button type="button" class="fs${i<L?' done':''}${i===L?' live':''}${i===V?' view':''}" data-v="${i}" data-b="${({attente:'EN ATTENTE',pause:'EN PAUSE',fin:'TERMINÉE'})[ETAT]||'EN DIRECT'}" aria-current="${i===V?'step':'false'}"><b>${i} · ${esc(x.title)}</b><span>${hm(TIMES[i])}</span></button>`).join('');
@@ -662,7 +665,7 @@ function pvDraw(){
 function pvSize(){const f=$('pvf');if(!pv.frame)return;const sc=f.clientWidth/1600;pv.frame.style.transform=`scale(${sc})`;f.style.height=Math.round(1000*sc)+'px'}
 function pvOpen(){if(!STEPS.length)return;if(!pv.frame){pv.step=step;pv.frame=document.createElement('iframe');pv.frame.title='Aperçu de la page des étudiants';pv.frame.src='index.html?apercu=1';$('pvf').appendChild(pv.frame);new ResizeObserver(pvSize).observe($('pvf'))}pvDraw();pvSize()}
 function pvSync(){if(!pv.frame&&!pv.win)return;if(pv.follow&&pv.step!==step)pv.step=step;pvDraw();pvSend()}
-window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if((e.data||{}).type==='rivazur-preview-ready'){pv.lastKey='';pvSend(true)}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;if((e.data||{}).type==='rivazur-preview-ready'&&ESSAIW&&e.source===ESSAIW){ESSAIW.postMessage({type:'rivazur-essai',codes:[1,2,3,4,5,6].map(i=>CODES[i])},location.origin);return}if((e.data||{}).type==='rivazur-preview-ready'){pv.lastKey='';pvSend(true)}});
 $('pvSteps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;pv.step=+b.dataset.s;pv.follow=false;pvDraw();pvSend()});
 $('pvGroups').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;pv.group=+b.dataset.g;pvDraw();pvSend()});
 $('pvFollow').addEventListener('change',e=>{pv.follow=e.target.checked;if(pv.follow){pv.step=step}pvDraw();pvSend()});

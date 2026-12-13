@@ -660,7 +660,11 @@ if(PREVIEW){
   document.body.insertAdjacentHTML('afterbegin','<div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;background:#FF6136;color:#101828;font-weight:600;padding:8px 18px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px">Aperçu enseignant · rien n’est enregistré</div>');
   setLive('on','Aperçu enseignant');
   const host=window.parent!==window?window.parent:window.opener;
-  window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(d.type!=='rivazur-preview')return;
+  const ESSAI=new URLSearchParams(location.search).has('essai');
+  if(ESSAI){document.body.firstElementChild.textContent='Essai enseignant · rien n’est enregistré';setLive('on','Essai enseignant')}
+  window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};
+    if(d.type==='rivazur-essai'){if(ALLC.length)return;AUTO=true;document.body.classList.add('auto');ALLC=(d.codes||[]).slice(0,6);G='me';S=blank();S.cur=0;ready=true;unlockAuto();applyAnswers();window.scrollTo({top:0});return}
+    if(d.type!=='rivazur-preview'||ESSAI)return;
     G=d.group?String(d.group):null;S={codes:[],a:d.a||{},concl:d.concl||'',mem:d.mem||''};
     document.querySelectorAll('.grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===G));
     $('mem').value=G?(S.mem||''):'';$('mem').placeholder=G?'Prénoms des membres':'Écran vierge';
